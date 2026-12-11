@@ -1,7 +1,8 @@
 ## Local GameFont/glyph diagnostics for multiplayer rendering issues.
 ##
-## This module is intentionally read-only: it writes local logs and never
-## changes game state, RNG state, network state, units, cities, or script data.
+## Diagnostics are read-only. The optional recovery probe changes only local
+## city-billboard visibility/dirty state; neither path changes synchronized
+## gameplay state, RNG state, units, cities, or script data.
 
 from CvPythonExtensions import *
 import CvUtil
@@ -110,6 +111,25 @@ def dumpGlyphDiagnostics(mx=-1, my=-1, px=-1, py=-1, source="hotkey"):
 		CvUtil.pyPrint("GlyphDiagnostics ERROR: %s" % _to_printable(_exception_text()))
 		_notify(u"Glyph diagnostics failed; see PythonDbg.log")
 		return ""
+
+
+def refreshCityBillboards(mx=-1, my=-1, px=-1, py=-1, source="hotkey"):
+	"""Capture diagnostics, then rebuild the local client's city billboards."""
+	path = dumpGlyphDiagnostics(mx, my, px, py, source + "_before_refresh")
+	try:
+		engine = CyEngine()
+		was_visible = engine.getCityBillboardVisibility()
+		engine.setCityBillboardVisibility(False)
+		CyInterface().setDirty(InterfaceDirtyBits.CityInfo_DIRTY_BIT, True)
+		engine.setCityBillboardVisibility(was_visible)
+		CyInterface().setDirty(InterfaceDirtyBits.CityInfo_DIRTY_BIT, True)
+		_notify(u"City billboards rebuilt locally. Check whether the glyph line recovered.")
+		CvUtil.pyPrint("GlyphDiagnostics rebuilt local city billboards; prior dump=%s" % _to_printable(path))
+		return True
+	except Exception:
+		CvUtil.pyPrint("GlyphDiagnostics billboard refresh ERROR: %s" % _to_printable(_exception_text()))
+		_notify(u"City billboard rebuild failed; see PythonDbg.log")
+		return False
 
 
 def _build_dump_id():

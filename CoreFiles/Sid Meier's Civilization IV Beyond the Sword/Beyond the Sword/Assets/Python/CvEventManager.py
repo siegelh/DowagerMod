@@ -270,6 +270,10 @@ class CvEventManager:
 			if (theKey == int(InputTypes.KB_G) and self.bCtrl and self.bShift):
 				CvGlyphDiagnostics.dumpGlyphDiagnostics(mx, my, px, py, "hotkey")
 				return 1
+
+			if (theKey == int(InputTypes.KB_B) and self.bCtrl and self.bShift):
+				CvGlyphDiagnostics.refreshCityBillboards(mx, my, px, py, "hotkey")
+				return 1
 			
 			CvCameraControls.g_CameraControls.handleInput( theKey )
 						
@@ -916,6 +920,9 @@ class CvEventManager:
 		chatMessage = "%s" %(argsList[0],)
 		if (chatMessage.strip().lower() == "!glyphdump"):
 			CvGlyphDiagnostics.dumpGlyphDiagnostics(-1, -1, -1, -1, "chat")
+			return
+		if (chatMessage.strip().lower() == "!glyphrefresh"):
+			CvGlyphDiagnostics.refreshCityBillboards(-1, -1, -1, -1, "chat")
 			return
 		# DowagerMod chatter: pass chat through to the leader-chatter hook so
 		# typing "Louis, your gardens are beautiful" gets a reply from Louis.

@@ -18,6 +18,17 @@ Ctrl+Shift+G
 The dump is local/read-only. It does not change game state, RNG, network state,
 or synchronized script data.
 
+When city-tag glyphs are visibly corrupted, use the recovery probe instead:
+
+```text
+Ctrl+Shift+B
+!glyphrefresh
+```
+
+The recovery probe writes the same diagnostic dump first, then hides and
+rebuilds the local client's city billboards. It changes only local interface
+state and does not alter synchronized gameplay state.
+
 Primary output path:
 
 ```text
@@ -51,6 +62,29 @@ both logs from the same turn. Identical file hashes and runtime symbol tables
 point away from XML/font assignment drift and toward client-local rendering,
 cache, or UI/font-atlas state.
 
+## Interpreting an intermittent failure
+
+The city religion icons, best Production/Gold/Research markers, trade and
+status icons, and defense text are assembled into one city-billboard string.
+A failure in that shared renderer can therefore hide or corrupt all of them at
+once even though the city state and symbol assignments remain correct.
+
+Use the visible probe messages and recovery result to narrow the failure:
+
+- Probe messages correct, billboard corrupt, and `!glyphrefresh` repairs it:
+  stale city-billboard geometry or render state is likely.
+- Probe messages correct, billboard corrupt, and `!glyphrefresh` does not
+  repair it: the failure is likely below the billboard string, such as
+  GameFont texture or graphics-device state.
+- Probe messages also render as ordinary characters or corrupt shapes: the
+  GameFont atlas is not being interpreted correctly by the active client.
+- Different clients disagree with identical dumps: the failure is
+  client-local, not synchronized game state.
+
+Record whether the corruption changes after camera zoom, Alt+Tab, opening or
+closing an advisor, `!glyphrefresh`, and save/reload. These transitions help
+identify the graphics-state trigger.
+
 ## Offline diagnostic
 
 Run from repo root:
@@ -80,4 +114,3 @@ duplicate or risky character allocations.
   - `tools\glyph_diagnostic.py`
 - DLL symbol assignment and city billboard icon text:
   - `third_party\beyond-the-sword-sdk\CvGameCoreDLL\CvGameTextMgr.cpp`
-
