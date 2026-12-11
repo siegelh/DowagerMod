@@ -2172,21 +2172,31 @@ DenialTypes CvTeamAI::AI_declareWarTrade(TeamTypes eWarTeam, TeamTypes eTeam, bo
 }
 
 
-int CvTeamAI::AI_openBordersTradeVal(TeamTypes eTeam) const
+static int openBordersMarginalCoastalGold(TeamTypes eOwnerTeam, TeamTypes ePartnerTeam)
 {
-	int iValue = getNumCities() + GET_TEAM(eTeam).getNumCities();
+	int iGold = 0;
 	for (int iPlayer = 0; iPlayer < MAX_CIV_PLAYERS; ++iPlayer)
 	{
 		const CvPlayer& kPlayer = GET_PLAYER((PlayerTypes)iPlayer);
-		if (!kPlayer.isAlive() || kPlayer.getTeam() != getID())
+		if (!kPlayer.isAlive() || kPlayer.getTeam() != eOwnerTeam)
 			continue;
 		int iLoop;
 		for (CvCity* pCity = kPlayer.firstCity(&iLoop); pCity != NULL; pCity = kPlayer.nextCity(&iLoop))
 		{
-			const int iMarginalGold = pCity->getCoastalForeignTradeGold(eTeam) - pCity->getCoastalForeignTradeGold();
-			iValue += 2 * iMarginalGold;
+			iGold += pCity->getCoastalForeignTradeGold(ePartnerTeam) - pCity->getCoastalForeignTradeGold();
 		}
 	}
+	return iGold;
+}
+
+int CvTeamAI::AI_openBordersTradeVal(TeamTypes eTeam) const
+{
+	// Open Borders is a mutual exchange, so both teams' coastal trade-gold gains
+	// count on both sides. A one-sided value made AIs cancel renewals with
+	// coastal-trade (Phoenician) partners as "unfair" (issue #158).
+	int iValue = getNumCities() + GET_TEAM(eTeam).getNumCities();
+	iValue += 2 * openBordersMarginalCoastalGold(getID(), eTeam);
+	iValue += 2 * openBordersMarginalCoastalGold(eTeam, getID());
 	return iValue;
 }
 

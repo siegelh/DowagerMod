@@ -76,7 +76,14 @@ def test_trade_gold_help_and_diplomacy_ai_use_the_authoritative_calculation():
     assert 'TXT_KEY_CITY_EXP_COASTAL_TRADE' in help_source
     assert "city.getForeignTradeRouteCount(), city.getCoastalForeignTradeGoldCap()" in help_source
     ai = (DLL / "CvTeamAI.cpp").read_text()
-    assert "pCity->getCoastalForeignTradeGold(eTeam) - pCity->getCoastalForeignTradeGold()" in ai
+    assert "pCity->getCoastalForeignTradeGold(ePartnerTeam) - pCity->getCoastalForeignTradeGold()" in ai
+
+
+def test_open_borders_value_counts_both_teams_coastal_gold():
+    ai = (DLL / "CvTeamAI.cpp").read_text()
+    body = function(ai, "int CvTeamAI::AI_openBordersTradeVal(TeamTypes eTeam) const")
+    assert "openBordersMarginalCoastalGold(getID(), eTeam)" in body
+    assert "openBordersMarginalCoastalGold(eTeam, getID())" in body
 
 
 def function(source, signature):
