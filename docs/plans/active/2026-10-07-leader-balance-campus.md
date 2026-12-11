@@ -2,6 +2,8 @@
 
 - Status: `implementation complete; installed-game validation pending`
 - Follow-up: In-game checks tracked in issue #161 (playtest checklist).
+- Superseded (campus formula only): the flat +6 per adjacent Campus (max four) was replaced by the
+  same-owner cluster bonus in `docs/plans/active/2026-12-11-corporation-campus-rebalance.md`.
 - Owner / agent: GitHub Copilot
 - Last updated: `2026-10-23`
 

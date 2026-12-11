@@ -759,7 +759,7 @@ class TextTests(unittest.TestCase):
             "TXT_KEY_LANDMARK_INDUSTRIAL_ZONE_HELP",
             "TXT_KEY_LANDMARK_NAVAL_FOUNDRY_HELP",
             "TXT_KEY_LANDMARK_RESEARCH_CAMPUS_HELP",
-            "TXT_KEY_LANDMARK_PREVIEW_RC_CAMPUS",
+            "TXT_KEY_LANDMARK_PREVIEW_RC_CLUSTER",
             "TXT_KEY_LANDMARK_COMMERCIAL_DISTRICT_HELP",
             "TXT_KEY_LANDMARK_GRAND_BAZAAR_HELP",
             "TXT_KEY_LANDMARK_SACRED_GROVE_HELP",
@@ -827,15 +827,19 @@ class DllContractTests(unittest.TestCase):
             "void CvPlot::buildLandmarkPreview(", 1
         )[0]
         self.assertContains(block, "int iResearch = 2;")
-        self.assertContains(block, "const int iCampusCap = 4;")
-        self.assertContains(block, "iResearch += 6;")
         self.assertContains(block, "iResearch += 1;")
         self.assertContains(block, "pAdjacent->getImprovementType() == eResearchCampus")
-        self.assertContains(block, "iContributingCampuses < iCampusCap")
         self.assertContains(block, "pAdjacent->isPeak() && pAdjacent->getImprovementType() == NO_IMPROVEMENT")
         self.assertContains(block, "else if (pAdjacent->isHills())")
-        self.assertContains(block, "pBreakdown->iCampusAdjacentCount++")
-        self.assertContains(block, "pBreakdown->iCampusAdjacentYield += 6")
+        # Shared same-owner cluster bonus replaces the old flat +6 per neighbour.
+        self.assertContains(block, "collectResearchCampusCluster(ePlayer, this, NULL, aCluster);")
+        self.assertContains(block, "iResearch += iClusterBonus;")
+        self.assertContains(block, "return 3 << (std::min(iSize, (int)RESEARCH_CAMPUS_CLUSTER_CAP) - 1);")
+        self.assertContains(block, "pAdjacent->getOwnerINLINE() == eOwner")
+        self.assertContains(block, "pBreakdown->iCampusClusterSize = (int)aCluster.size();")
+        self.assertNotIn("iCampusCap", block)
+        self.assertNotIn("iResearch += 6;", block)
+        self.assertNotIn("getSorenRandNum(", block)
         self.assertNotIn("iResearch += 5;", block)
         self.assertNotIn("iResearch += 2;", block)
         for forbidden in (
@@ -848,6 +852,11 @@ class DllContractTests(unittest.TestCase):
         ):
             self.assertNotIn(forbidden, block)
         self.assertContains(plot, "updateLandmarkYieldsInRange(1);")
+        refresh = plot.split("void CvPlot::updateLandmarkYieldsInRange(", 1)[1].split(
+            "int CvPlot::calculateYield(", 1
+        )[0]
+        self.assertContains(refresh, "pLoopPlot->collectResearchCampusCluster(pLoopPlot->getOwnerINLINE(), NULL, NULL, aCluster);")
+        self.assertContains(refresh, "apCampusCities[iCity]->updateImprovementCityCommerceFromTraitsAndCivics(true);")
         self.assertContains(plot, "pOldWorkingCity->updateImprovementCityCommerceFromTraitsAndCivics(true)")
         self.assertContains(plot, "getWorkingCity()->updateImprovementCityCommerceFromTraitsAndCivics(true)")
 
@@ -874,14 +883,14 @@ class DllContractTests(unittest.TestCase):
         self.assertContains(block, "if (eCurrentImprovement == eResearchCampus)")
         self.assertContains(
             block,
-            "aiCampusCommerceYields[COMMERCE_RESEARCH] = (short)pPlot->getLandmarkResearchCampusValue(getOwnerINLINE());",
+            "aiCampusCommerceYields[COMMERCE_RESEARCH] = (short)pPlot->getResearchCampusClusterGain(getOwnerINLINE());",
         )
         self.assertContains(
             block,
             "AI_yieldValue(aiYields, aiCampusCommerceYields",
         )
         self.assertContains(block, "iValue += std::max(0, iCampusResearchValue);")
-        self.assertEqual(block.count("getLandmarkResearchCampusValue("), 1)
+        self.assertEqual(block.count("getResearchCampusClusterGain("), 1)
         self.assertLess(
             block.index("iYieldValue /= 16;"),
             block.index("iValue += std::max(0, iCampusResearchValue);"),
@@ -921,13 +930,13 @@ class DllContractTests(unittest.TestCase):
         self.assertContains(block, "if (pPlot->getImprovementType() == eResearchCampus)")
         self.assertContains(
             block,
-            "pPlot->getLandmarkResearchCampusValue(getOwnerINLINE()) * 40",
+            "pPlot->getResearchCampusClusterGain(getOwnerINLINE()) * 40",
         )
         self.assertContains(block, "AI_commerceWeight(COMMERCE_RESEARCH, this)")
         self.assertContains(block, "getTotalCommerceRateModifier(COMMERCE_RESEARCH)")
         self.assertContains(block, "AI_averageCommerceExchange(COMMERCE_RESEARCH)")
         self.assertContains(block, "iValue -= iCurrentCampusResearchValue;")
-        self.assertEqual(block.count("getLandmarkResearchCampusValue("), 1)
+        self.assertEqual(block.count("getResearchCampusClusterGain("), 1)
         for forbidden in ("NUM_CITY_PLOTS", "getSorenRandNum(", "getMapRandNum("):
             self.assertNotIn(forbidden, block)
 
@@ -1080,8 +1089,8 @@ class LandmarkPreviewTooltipTests(unittest.TestCase):
     def test_shared_preview_api_declared_and_const(self):
         header = (DLL / "CvPlot.h").read_text(encoding="utf-8", errors="ignore")
         self.assertContains(header, "struct LandmarkBreakdown")
-        self.assertContains(header, "int iCampusAdjacentCount;")
-        self.assertContains(header, "int iCampusAdjacentYield;")
+        self.assertContains(header, "int iCampusClusterSize;")
+        self.assertContains(header, "int iCampusClusterYield;")
         for decl in (
             "void buildLandmarkPreview(ImprovementTypes eImprovement, PlayerTypes ePlayer, LandmarkBreakdown& kOut) const;",
             "void accumulateLandmarkAdjacency(ImprovementTypes eImprovement, PlayerTypes ePlayer, int aiYield[NUM_YIELD_TYPES], LandmarkBreakdown* pBreakdown) const;",

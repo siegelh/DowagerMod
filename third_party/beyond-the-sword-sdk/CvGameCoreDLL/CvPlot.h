@@ -71,7 +71,7 @@ struct LandmarkBreakdown
 	int iCampusBaseYield;
 	int iCampusPeakCount;           int iCampusPeakYield;
 	int iCampusHillCount;           int iCampusHillYield;
-	int iCampusAdjacentCount;       int iCampusAdjacentYield;
+	int iCampusClusterSize;         int iCampusClusterYield;
 
 	// Naval Foundry (Production). Aura values are exact effective (non-stacking):
 	// water tiles already covered by another owned Foundry are excluded.
@@ -186,6 +186,14 @@ public:
 	int getLandmarkWaterAuraYield(YieldTypes eYield, PlayerTypes ePlayer) const;
 	int getLandmarkResearchCampusValue(PlayerTypes ePlayer) const;
 	void updateLandmarkYieldsInRange(int iRange) const;
+
+	// Research Campus clusters: same-owner, 8-direction connected Campuses share
+	// a doubling bonus that stops growing at RESEARCH_CAMPUS_CLUSTER_CAP.
+	enum { RESEARCH_CAMPUS_CLUSTER_CAP = 6 };
+	static int researchCampusClusterBonus(int iSize);
+	void collectResearchCampusCluster(PlayerTypes eOwner, const CvPlot* pTreatAsCampus,
+		const CvPlot* pBlocked, std::vector<const CvPlot*>& aCluster) const;
+	int getResearchCampusClusterGain(PlayerTypes ePlayer) const;
 
 	// Shared, read-only landmark preview used by both tooltip paths. Fills kOut
 	// from the same scans that the runtime yield/Research helpers use.

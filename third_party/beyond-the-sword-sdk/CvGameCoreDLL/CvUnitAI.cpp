@@ -14417,7 +14417,7 @@ int CvUnitAI::AI_landmarkPlotValue(CvPlot* pPlot, ImprovementTypes eImprovement)
 	switch (kImp.getLandmarkType())
 	{
 	case LANDMARK_RESEARCH_CAMPUS:
-		iValue += pPlot->getLandmarkResearchCampusValue(ePlayer) * 30;
+		iValue += pPlot->getResearchCampusClusterGain(ePlayer) * 30;
 		break;
 
 	case LANDMARK_NAVAL_FOUNDRY:

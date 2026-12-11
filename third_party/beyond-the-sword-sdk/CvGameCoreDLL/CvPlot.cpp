@@ -1,6 +1,7 @@
 // plot.cpp
 
 #include "CvGameCoreDLL.h"
+#include <algorithm>
 #include "CvPlot.h"
 #include "CvCity.h"
 #include "CvUnit.h"
@@ -6791,13 +6792,12 @@ int CvPlot::getLandmarkResearchCampusValue(PlayerTypes ePlayer) const
 // accumulateLandmarkResearchCampus
 // --------------------------------
 // Single authoritative Research Campus scan: base 2 Research, +1 per adjacent
-// hill, +1 per adjacent empty peak, and +6 for up to four adjacent Campuses.
-// Campus and empty-peak predicates are deliberately exclusive.
+// hill, +1 per adjacent empty peak, plus a cluster bonus shared by every Campus
+// in the same-owner 8-direction connected Campus cluster (see
+// researchCampusClusterBonus). Campus and empty-peak predicates are exclusive.
 int CvPlot::accumulateLandmarkResearchCampus(PlayerTypes ePlayer, LandmarkBreakdown* pBreakdown) const
 {
 	int iResearch = 2;
-	int iContributingCampuses = 0;
-	const int iCampusCap = 4;
 	if (pBreakdown) { pBreakdown->iCampusBaseYield = 2; }
 	const ImprovementTypes eResearchCampus =
 		(ImprovementTypes)GC.getInfoTypeForString("IMPROVEMENT_RESEARCH_CAMPUS_BTG", true);
@@ -6811,12 +6811,7 @@ int CvPlot::accumulateLandmarkResearchCampus(PlayerTypes ePlayer, LandmarkBreakd
 		}
 		if (pAdjacent->getImprovementType() == eResearchCampus)
 		{
-			if (iContributingCampuses < iCampusCap)
-			{
-				++iContributingCampuses;
-				iResearch += 6;
-				if (pBreakdown) { pBreakdown->iCampusAdjacentCount++; pBreakdown->iCampusAdjacentYield += 6; }
-			}
+			continue;
 		}
 		else if (pAdjacent->isPeak() && pAdjacent->getImprovementType() == NO_IMPROVEMENT)
 		{
@@ -6830,7 +6825,113 @@ int CvPlot::accumulateLandmarkResearchCampus(PlayerTypes ePlayer, LandmarkBreakd
 		}
 	}
 
+	std::vector<const CvPlot*> aCluster;
+	collectResearchCampusCluster(ePlayer, this, NULL, aCluster);
+	const int iClusterBonus = researchCampusClusterBonus((int)aCluster.size());
+	iResearch += iClusterBonus;
+	if (pBreakdown)
+	{
+		pBreakdown->iCampusClusterSize = (int)aCluster.size();
+		pBreakdown->iCampusClusterYield = iClusterBonus;
+	}
+
 	return iResearch;
+}
+
+
+// researchCampusClusterBonus
+// --------------------------
+// Research every Campus in a cluster of iSize receives: 0 alone, then doubling
+// 6/12/24/48/96, which stops growing at RESEARCH_CAMPUS_CLUSTER_CAP Campuses.
+int CvPlot::researchCampusClusterBonus(int iSize)
+{
+	if (iSize < 2)
+	{
+		return 0;
+	}
+	return 3 << (std::min(iSize, (int)RESEARCH_CAMPUS_CLUSTER_CAP) - 1);
+}
+
+
+// collectResearchCampusCluster
+// ----------------------------
+// Deterministic breadth-first scan of the 8-direction connected Research Campus
+// cluster containing THIS plot, counting only Campuses owned by eOwner.
+// pTreatAsCampus counts as a Campus even without the improvement (placement
+// previews); pBlocked never counts (valuing removal). THIS plot is the seed and
+// is always included unless it is pBlocked. Reads only synchronized map state.
+void CvPlot::collectResearchCampusCluster(PlayerTypes eOwner, const CvPlot* pTreatAsCampus,
+	const CvPlot* pBlocked, std::vector<const CvPlot*>& aCluster) const
+{
+	aCluster.clear();
+	if (eOwner == NO_PLAYER || this == pBlocked)
+	{
+		return;
+	}
+	const ImprovementTypes eResearchCampus =
+		(ImprovementTypes)GC.getInfoTypeForString("IMPROVEMENT_RESEARCH_CAMPUS_BTG", true);
+
+	aCluster.push_back(this);
+	for (int iNext = 0; iNext < (int)aCluster.size() && (int)aCluster.size() < 512; ++iNext)
+	{
+		const CvPlot* pCurrent = aCluster[iNext];
+		for (int iI = 0; iI < NUM_DIRECTION_TYPES; ++iI)
+		{
+			CvPlot* pAdjacent = plotDirection(pCurrent->getX_INLINE(), pCurrent->getY_INLINE(), (DirectionTypes)iI);
+			if (pAdjacent == NULL || pAdjacent == pBlocked)
+			{
+				continue;
+			}
+			const bool bCampus = (pAdjacent == pTreatAsCampus) ||
+				(pAdjacent->getImprovementType() == eResearchCampus && pAdjacent->getOwnerINLINE() == eOwner);
+			if (!bCampus || std::find(aCluster.begin(), aCluster.end(), pAdjacent) != aCluster.end())
+			{
+				continue;
+			}
+			aCluster.push_back(pAdjacent);
+		}
+	}
+}
+
+
+// getResearchCampusClusterGain
+// ----------------------------
+// Total Research (before city modifiers) that a Campus on THIS plot adds for
+// ePlayer: its own output plus the cluster bonus increase it gives every
+// Campus it joins or links together. Used by Great Scientist placement and by
+// city AI when valuing an existing Campus.
+int CvPlot::getResearchCampusClusterGain(PlayerTypes ePlayer) const
+{
+	if (ePlayer == NO_PLAYER)
+	{
+		return 0;
+	}
+	const ImprovementTypes eResearchCampus =
+		(ImprovementTypes)GC.getInfoTypeForString("IMPROVEMENT_RESEARCH_CAMPUS_BTG", true);
+
+	std::vector<const CvPlot*> aWith;
+	collectResearchCampusCluster(ePlayer, this, NULL, aWith);
+	const int iWithSize = (int)aWith.size();
+	int iGain = accumulateLandmarkResearchCampus(ePlayer, NULL) +
+		(iWithSize - 1) * researchCampusClusterBonus(iWithSize);
+
+	std::vector<const CvPlot*> aCounted;
+	for (int iI = 0; iI < NUM_DIRECTION_TYPES; ++iI)
+	{
+		CvPlot* pAdjacent = plotDirection(getX_INLINE(), getY_INLINE(), (DirectionTypes)iI);
+		if (pAdjacent == NULL || pAdjacent->getImprovementType() != eResearchCampus ||
+			pAdjacent->getOwnerINLINE() != ePlayer ||
+			std::find(aCounted.begin(), aCounted.end(), pAdjacent) != aCounted.end())
+		{
+			continue;
+		}
+		std::vector<const CvPlot*> aWithout;
+		pAdjacent->collectResearchCampusCluster(ePlayer, NULL, this, aWithout);
+		iGain -= (int)aWithout.size() * researchCampusClusterBonus((int)aWithout.size());
+		aCounted.insert(aCounted.end(), aWithout.begin(), aWithout.end());
+	}
+
+	return iGain;
 }
 
 
@@ -6906,6 +7007,8 @@ void CvPlot::buildLandmarkPreview(ImprovementTypes eImprovement, PlayerTypes ePl
 // a landmark plot in range also has its cached landmark commerce refreshed.
 void CvPlot::updateLandmarkYieldsInRange(int iRange) const
 {
+	std::vector<CvCity*> apCampusCities;
+	std::vector<const CvPlot*> aVisitedCampuses;
 	for (int iDX = -iRange; iDX <= iRange; ++iDX)
 	{
 		for (int iDY = -iRange; iDY <= iRange; ++iDY)
@@ -6919,15 +7022,30 @@ void CvPlot::updateLandmarkYieldsInRange(int iRange) const
 
 			const ImprovementTypes eLoopImp = pLoopPlot->getImprovementType();
 			if (eLoopImp != NO_IMPROVEMENT &&
-				GC.getImprovementInfo(eLoopImp).getLandmarkType() == LANDMARK_RESEARCH_CAMPUS)
+				GC.getImprovementInfo(eLoopImp).getLandmarkType() == LANDMARK_RESEARCH_CAMPUS &&
+				std::find(aVisitedCampuses.begin(), aVisitedCampuses.end(), pLoopPlot) == aVisitedCampuses.end())
 			{
-				CvCity* pWorkingCity = pLoopPlot->getWorkingCity();
-				if (pWorkingCity != NULL)
+				// Cluster bonuses are shared, so a change here can alter Research for
+				// every Campus in the connected cluster(s), however far they extend.
+				std::vector<const CvPlot*> aCluster;
+				pLoopPlot->collectResearchCampusCluster(pLoopPlot->getOwnerINLINE(), NULL, NULL, aCluster);
+				for (int iC = 0; iC < (int)aCluster.size(); ++iC)
 				{
-					pWorkingCity->updateImprovementCityCommerceFromTraitsAndCivics(true);
+					aVisitedCampuses.push_back(aCluster[iC]);
+					CvCity* pWorkingCity = aCluster[iC]->getWorkingCity();
+					if (pWorkingCity != NULL &&
+						std::find(apCampusCities.begin(), apCampusCities.end(), pWorkingCity) == apCampusCities.end())
+					{
+						apCampusCities.push_back(pWorkingCity);
+					}
 				}
 			}
 		}
+	}
+
+	for (int iCity = 0; iCity < (int)apCampusCities.size(); ++iCity)
+	{
+		apCampusCities[iCity]->updateImprovementCityCommerceFromTraitsAndCivics(true);
 	}
 }
 

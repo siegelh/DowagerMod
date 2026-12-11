@@ -7480,7 +7480,7 @@ int CvCityAI::AI_plotValue(CvPlot* pPlot, bool bAvoidGrowth, bool bRemove, bool 
 	if (eCurrentImprovement == eResearchCampus)
 	{
 		short aiCampusCommerceYields[NUM_COMMERCE_TYPES] = { 0 };
-		aiCampusCommerceYields[COMMERCE_RESEARCH] = (short)pPlot->getLandmarkResearchCampusValue(getOwnerINLINE());
+		aiCampusCommerceYields[COMMERCE_RESEARCH] = (short)pPlot->getResearchCampusClusterGain(getOwnerINLINE());
 		iCampusResearchValue = (AI_yieldValue(aiYields, aiCampusCommerceYields, bAvoidGrowth, bRemove, bIgnoreFood, bIgnoreGrowth, bIgnoreStarvation) * 100) - iYieldValue;
 	}
 
@@ -7668,7 +7668,7 @@ void CvCityAI::AI_bestPlotBuild(CvPlot* pPlot, int* piBestValue, BuildTypes* peB
 	static ImprovementTypes eResearchCampus = (ImprovementTypes)GC.getInfoTypeForString("IMPROVEMENT_RESEARCH_CAMPUS_BTG", true);
 	if (pPlot->getImprovementType() == eResearchCampus)
 	{
-		iCurrentCampusResearchValue = pPlot->getLandmarkResearchCampusValue(getOwnerINLINE()) * 40;
+		iCurrentCampusResearchValue = pPlot->getResearchCampusClusterGain(getOwnerINLINE()) * 40;
 		iCurrentCampusResearchValue *= iCommercePriority;
 		iCurrentCampusResearchValue /= 100;
 		iCurrentCampusResearchValue *= GET_PLAYER(getOwnerINLINE()).AI_commerceWeight(COMMERCE_RESEARCH, this);

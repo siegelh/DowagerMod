@@ -2994,11 +2994,11 @@ void CvGameTextMgr::setLandmarkPreviewHelp(CvWStringBuffer& szBuffer, CvPlot* pP
 				szBuffer.append(NEWLINE);
 				szBuffer.append(gDLL->getText("TXT_KEY_LANDMARK_PREVIEW_RC_HILL", kB.iCampusHillCount, kB.iCampusHillYield));
 			}
-			if (kB.iCampusAdjacentCount > 0)
+			if (kB.iCampusClusterSize > 1)
 			{
 				szBuffer.append(NEWLINE);
-				szBuffer.append(gDLL->getText("TXT_KEY_LANDMARK_PREVIEW_RC_CAMPUS",
-					kB.iCampusAdjacentCount, kB.iCampusAdjacentYield));
+				szBuffer.append(gDLL->getText("TXT_KEY_LANDMARK_PREVIEW_RC_CLUSTER",
+					kB.iCampusClusterSize, kB.iCampusClusterYield));
 			}
 			szBuffer.append(NEWLINE);
 			szBuffer.append(gDLL->getText("TXT_KEY_LANDMARK_PREVIEW_RESEARCH_TOTAL", kB.iResearchTotal));
