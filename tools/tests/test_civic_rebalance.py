@@ -69,6 +69,24 @@ class CivicRebalanceTests(unittest.TestCase):
         ]
         self.assertEqual(towns, [])
 
+    def test_environmentalism_lumber_mill_sustainable_forestry(self) -> None:
+        environmentalism = civic("CIVIC_ENVIRONMENTALISM")
+        changes = next(
+            node
+            for node in environmentalism
+            if local_name(node.tag) == "ImprovementYieldChanges"
+        )
+        mills = [
+            node
+            for node in changes
+            if child_text(node, "ImprovementType") == "IMPROVEMENT_LUMBERMILL"
+        ]
+        self.assertEqual(len(mills), 1)
+        yields = next(
+            node for node in mills[0] if local_name(node.tag) == "ImprovementYields"
+        )
+        self.assertEqual([int((node.text or "0").strip()) for node in yields], [0, 1, 1])
+
     def test_emancipation_has_exactly_town_plus_two_commerce_yield(self) -> None:
         emancipation = civic("CIVIC_EMANCIPATION")
         changes = next(

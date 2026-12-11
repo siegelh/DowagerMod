@@ -2856,6 +2856,10 @@ void CvDLLWidgetData::parseActionHelp(CvWidgetDataStruct &widgetDataStruct, CvWS
 				{
 					GAMETEXT.setLandmarkPreviewHelp(szBuffer, pMissionPlot, eImprovement, pHeadSelectedUnit->getOwnerINLINE(), false);
 				}
+				else if (eImprovement != NO_IMPROVEMENT && pHeadSelectedUnit != NULL)
+				{
+					GAMETEXT.setForestryAdjacencyHelp(szBuffer, pMissionPlot, eImprovement, pHeadSelectedUnit->getOwnerINLINE());
+				}
 			}
 
 			if (!CvWString(GC.getMissionInfo((MissionTypes)(GC.getActionInfo(widgetDataStruct.m_iData1).getMissionType())).getHelp()).empty())

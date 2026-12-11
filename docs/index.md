@@ -54,6 +54,8 @@
 - [`plans/active/2026-10-07-crash-reporting.md`](plans/active/2026-10-07-crash-reporting.md) - `Implemented; manual runtime acceptance pending`. Bounded crash-only minidumps and one-command post-crash GitHub issue workflow for expansion playtests.
 - [`plans/active/2026-10-23-expansion-leader-voice-pass.md`](plans/active/2026-10-23-expansion-leader-voice-pass.md) - `Complete; human audition approved`. Explicit supported voice mappings and audit coverage for all thirteen expansion leaders.
 - [`plans/active/2026-10-23-matthias-rebalance.md`](plans/active/2026-10-23-matthias-rebalance.md) - `In progress`. Sword and Codex redesign with a two-building Archery/Gunpowder training progression.
+- [`plans/active/2026-12-11-corporation-campus-rebalance.md`](plans/active/2026-12-11-corporation-campus-rebalance.md) - `Implemented; gameplay validation pending`. Corporation gold/tech rebalance (founding = Corporation tech + Great Merchant) and doubling Research Campus clusters.
+- [`plans/active/2026-12-11-lumber-mill-forestry.md`](plans/active/2026-12-11-lumber-mill-forestry.md) - `Implemented; gameplay validation pending`. Lumber Mill Forest Stand, Workshop Timber Yard, Industrial Zone Lumber Mills and Environmentalism sustainable forestry.
 - [`LEADER_OVERHAUL_PLAN_OF_RECORD.md`](LEADER_OVERHAUL_PLAN_OF_RECORD.md) - `Current process doc`. Overhaul methodology and guardrails. Use it with live XML/DLL verification, not as architecture truth.
 - [`plans/README.md`](plans/README.md) - `Current`. Standard location, naming, and expectations for checked-in plan docs.
 - [`plans/active/TEMPLATE.md`](plans/active/TEMPLATE.md) - `Current`. Reusable task plan template for non-trivial agent work.

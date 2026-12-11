@@ -2902,6 +2902,36 @@ void createTestFontString(CvWStringBuffer& szString)
 		szString.append(CvWString::format(L"%c", gDLL->getSymbolID(iI)));
 }
 
+void CvGameTextMgr::setForestryAdjacencyHelp(CvWStringBuffer& szBuffer, CvPlot* pPlot, ImprovementTypes eImprovement, PlayerTypes ePlayer)
+{
+	if (pPlot == NULL || eImprovement == NO_IMPROVEMENT || ePlayer == NO_PLAYER)
+	{
+		return;
+	}
+	static ImprovementTypes eLumbermill = (ImprovementTypes)GC.getInfoTypeForString("IMPROVEMENT_LUMBERMILL", true);
+	static ImprovementTypes eWorkshop = (ImprovementTypes)GC.getInfoTypeForString("IMPROVEMENT_WORKSHOP", true);
+	if (eImprovement != eLumbermill && eImprovement != eWorkshop)
+	{
+		return;
+	}
+
+	int iCount = 0;
+	const int iYield = pPlot->getForestryAdjacencyYield(eImprovement, YIELD_PRODUCTION, ePlayer, &iCount);
+	if (eImprovement == eWorkshop && iCount == 0)
+	{
+		return;
+	}
+	szBuffer.append(NEWLINE);
+	if (eImprovement == eLumbermill)
+	{
+		szBuffer.append(gDLL->getText("TXT_KEY_FORESTRY_FOREST_STAND", iCount, iYield, (int)CvPlot::LUMBERMILL_FOREST_STAND_CAP));
+	}
+	else
+	{
+		szBuffer.append(gDLL->getText("TXT_KEY_FORESTRY_TIMBER_YARD", iCount, iYield));
+	}
+}
+
 void CvGameTextMgr::setLandmarkPreviewHelp(CvWStringBuffer& szBuffer, CvPlot* pPlot, ImprovementTypes eImprovement, PlayerTypes ePlayer, bool bBuilt)
 {
 	if (pPlot == NULL || eImprovement == NO_IMPROVEMENT || ePlayer == NO_PLAYER)
@@ -2944,6 +2974,12 @@ void CvGameTextMgr::setLandmarkPreviewHelp(CvWStringBuffer& szBuffer, CvPlot* pP
 			{
 				szBuffer.append(NEWLINE);
 				szBuffer.append(gDLL->getText("TXT_KEY_LANDMARK_PREVIEW_IZ_MINE", kB.iMineQuarryCount, kB.iMineQuarryYield));
+				bAny = true;
+			}
+			if (kB.iLumbermillCount > 0)
+			{
+				szBuffer.append(NEWLINE);
+				szBuffer.append(gDLL->getText("TXT_KEY_LANDMARK_PREVIEW_IZ_LUMBERMILL", kB.iLumbermillCount, kB.iLumbermillYield));
 				bAny = true;
 			}
 			if (!bAny)
@@ -4039,6 +4075,10 @@ void CvGameTextMgr::setPlotHelp(CvWStringBuffer& szString, CvPlot* pPlot)
 			if (GC.getImprovementInfo(eImprovement).isLandmark() && eRevealOwner != NO_PLAYER)
 			{
 				setLandmarkPreviewHelp(szString, pPlot, eImprovement, eRevealOwner, true);
+			}
+			else if (eRevealOwner != NO_PLAYER)
+			{
+				setForestryAdjacencyHelp(szString, pPlot, eImprovement, eRevealOwner);
 			}
 
 			if (GC.getImprovementInfo(eImprovement).isNeutralWorldWonder())

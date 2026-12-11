@@ -1219,11 +1219,52 @@ class LandmarkPreviewTooltipTests(unittest.TestCase):
             "TXT_KEY_LANDMARK_PREVIEW_SG_WATER",
             "TXT_KEY_LANDMARK_PREVIEW_SG_PRESERVE",
             "TXT_KEY_LANDMARK_PREVIEW_SG_NONE",
+            "TXT_KEY_LANDMARK_PREVIEW_IZ_LUMBERMILL",
+            "TXT_KEY_FORESTRY_FOREST_STAND",
+            "TXT_KEY_FORESTRY_TIMBER_YARD",
         ):
             self.assertIn(f"<Tag>{key}</Tag>", text, key)
             # Convention: English duplicated across the four other languages.
             for lang in ("French", "German", "Italian", "Spanish"):
                 self.assertIn(f"<{lang}>", text)
+
+
+class ForestryAdjacencyTests(unittest.TestCase):
+    """Lumber Mill Forest Stand, Workshop Timber Yard and Industrial Zone
+    Lumber Mill adjacency share one yield path with tooltip previews."""
+
+    def test_forest_stand_and_timber_yard_formula(self):
+        plot = read_dll("CvPlot.cpp")
+        header = read_dll("CvPlot.h")
+        self.assertIn("LUMBERMILL_FOREST_STAND_CAP = 3, TIMBER_YARD_PRODUCTION = 1", header)
+        block = plot.split("int CvPlot::getForestryAdjacencyYield(", 1)[1].split(
+            "// getLandmarkAdjacencyYield", 1
+        )[0]
+        self.assertIn("eYield != YIELD_PRODUCTION", block)
+        self.assertIn("pAdjacent->getFeatureType() == eForest", block)
+        self.assertIn("pAdjacent->getImprovementType() == eLumbermill && pAdjacent->getOwnerINLINE() == ePlayer", block)
+        self.assertIn("std::min(iCount / 2, (int)LUMBERMILL_FOREST_STAND_CAP)", block)
+        self.assertIn("(iCount > 0) ? TIMBER_YARD_PRODUCTION : 0", block)
+        self.assertIn("iYield += getForestryAdjacencyYield(eImprovement, eYield, ePlayer, NULL);", plot)
+        # Neighbor yields must refresh when improvements, features or owners change.
+        self.assertGreaterEqual(plot.count("updateLandmarkYieldsInRange(1);"), 3)
+
+    def test_industrial_zone_counts_lumber_mills(self):
+        plot = read_dll("CvPlot.cpp")
+        block = plot.split("case LANDMARK_INDUSTRIAL_ZONE:", 1)[1].split(
+            "case LANDMARK_COMMERCIAL_DISTRICT:", 1
+        )[0]
+        self.assertIn("eAdjImp == eLumbermill", block)
+        self.assertIn("pBreakdown->iLumbermillYield += 2;", block)
+        text = TEXT.read_text(encoding="ISO-8859-1")
+        self.assertIn("Lumber Mill +2", text)
+
+    def test_tooltips_wired(self):
+        gtm = read_dll("CvGameTextMgr.cpp")
+        widget = read_dll("CvDLLWidgetData.cpp")
+        self.assertIn("setForestryAdjacencyHelp(szString, pPlot, eImprovement, eRevealOwner);", gtm)
+        self.assertIn("GAMETEXT.setForestryAdjacencyHelp(szBuffer, pMissionPlot, eImprovement", widget)
+        self.assertIn("TXT_KEY_LANDMARK_PREVIEW_IZ_LUMBERMILL", gtm)
 
 
 if __name__ == "__main__":

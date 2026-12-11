@@ -6428,6 +6428,11 @@ int CvPlot::calculateImprovementYieldChange(ImprovementTypes eImprovement, Yield
 		}
 	}
 
+	if (ePlayer != NO_PLAYER)
+	{
+		iYield += getForestryAdjacencyYield(eImprovement, eYield, ePlayer, NULL);
+	}
+
 	// Great Person landmark source-tile adjacency yields (this tile carries the
 	// landmark improvement). Owned-only for infrastructure/resources; natural
 	// terrain/features/water count regardless of ownership.
@@ -6437,6 +6442,69 @@ int CvPlot::calculateImprovementYieldChange(ImprovementTypes eImprovement, Yield
 	}
 
 	return iYield;
+}
+
+
+// getForestryAdjacencyYield
+// -------------------------
+// Lumber Mill "Forest Stand": +1 Production per 2 adjacent Forest tiles (any
+// owner, milled/preserved/wild), capped at LUMBERMILL_FOREST_STAND_CAP.
+// Workshop "Timber Yard": +1 Production when at least one adjacent Lumber Mill
+// is owned by ePlayer. Diagonals count. Neighbor refresh is covered by the
+// radius-one updateLandmarkYieldsInRange calls on improvement, feature, owner,
+// terrain and bonus changes. piCount (optional) receives the forest count for
+// a Lumber Mill or the owned adjacent Lumber Mill count for a Workshop.
+int CvPlot::getForestryAdjacencyYield(ImprovementTypes eImprovement, YieldTypes eYield, PlayerTypes ePlayer, int* piCount) const
+{
+	if (piCount != NULL)
+	{
+		*piCount = 0;
+	}
+	if (eYield != YIELD_PRODUCTION || ePlayer == NO_PLAYER || eImprovement == NO_IMPROVEMENT)
+	{
+		return 0;
+	}
+
+	static ImprovementTypes eLumbermill = (ImprovementTypes)GC.getInfoTypeForString("IMPROVEMENT_LUMBERMILL", true);
+	static ImprovementTypes eWorkshop = (ImprovementTypes)GC.getInfoTypeForString("IMPROVEMENT_WORKSHOP", true);
+	static FeatureTypes eForest = (FeatureTypes)GC.getInfoTypeForString("FEATURE_FOREST", true);
+	const bool bLumbermill = (eLumbermill != NO_IMPROVEMENT && eImprovement == eLumbermill);
+	const bool bWorkshop = (eWorkshop != NO_IMPROVEMENT && eImprovement == eWorkshop);
+	if (!bLumbermill && !bWorkshop)
+	{
+		return 0;
+	}
+
+	int iCount = 0;
+	for (int iI = 0; iI < NUM_DIRECTION_TYPES; ++iI)
+	{
+		CvPlot* pAdjacent = plotDirection(getX_INLINE(), getY_INLINE(), (DirectionTypes)iI);
+		if (pAdjacent == NULL)
+		{
+			continue;
+		}
+		if (bLumbermill)
+		{
+			if (eForest != NO_FEATURE && pAdjacent->getFeatureType() == eForest)
+			{
+				++iCount;
+			}
+		}
+		else if (pAdjacent->getImprovementType() == eLumbermill && pAdjacent->getOwnerINLINE() == ePlayer)
+		{
+			++iCount;
+		}
+	}
+
+	if (piCount != NULL)
+	{
+		*piCount = iCount;
+	}
+	if (bLumbermill)
+	{
+		return std::min(iCount / 2, (int)LUMBERMILL_FOREST_STAND_CAP);
+	}
+	return (iCount > 0) ? TIMBER_YARD_PRODUCTION : 0;
 }
 
 
@@ -6487,6 +6555,7 @@ void CvPlot::accumulateLandmarkAdjacency(ImprovementTypes eImprovement, PlayerTy
 	static ImprovementTypes eWorkshop = (ImprovementTypes)GC.getInfoTypeForString("IMPROVEMENT_WORKSHOP", true);
 	static ImprovementTypes eMine = (ImprovementTypes)GC.getInfoTypeForString("IMPROVEMENT_MINE", true);
 	static ImprovementTypes eQuarry = (ImprovementTypes)GC.getInfoTypeForString("IMPROVEMENT_QUARRY", true);
+	static ImprovementTypes eLumbermill = (ImprovementTypes)GC.getInfoTypeForString("IMPROVEMENT_LUMBERMILL", true);
 	static ImprovementTypes eCottage = (ImprovementTypes)GC.getInfoTypeForString("IMPROVEMENT_COTTAGE", true);
 	static ImprovementTypes eHamlet = (ImprovementTypes)GC.getInfoTypeForString("IMPROVEMENT_HAMLET", true);
 	static ImprovementTypes eVillage = (ImprovementTypes)GC.getInfoTypeForString("IMPROVEMENT_VILLAGE", true);
@@ -6530,6 +6599,11 @@ void CvPlot::accumulateLandmarkAdjacency(ImprovementTypes eImprovement, PlayerTy
 				{
 					aiYield[YIELD_PRODUCTION] += 2;
 					if (pBreakdown) { pBreakdown->iMineQuarryCount++; pBreakdown->iMineQuarryYield += 2; }
+				}
+				else if (eAdjImp == eLumbermill)
+				{
+					aiYield[YIELD_PRODUCTION] += 2;
+					if (pBreakdown) { pBreakdown->iLumbermillCount++; pBreakdown->iLumbermillYield += 2; }
 				}
 			}
 			break;

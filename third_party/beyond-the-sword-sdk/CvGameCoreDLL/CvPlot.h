@@ -49,6 +49,7 @@ struct LandmarkBreakdown
 	int iWatermillCount;    int iWatermillYield;
 	int iWorkshopCount;     int iWorkshopYield;
 	int iMineQuarryCount;   int iMineQuarryYield;
+	int iLumbermillCount;   int iLumbermillYield;
 
 	// Commercial District (Commerce).
 	int iCityCenterCount;   int iCityCenterYield;
@@ -194,6 +195,12 @@ public:
 	void collectResearchCampusCluster(PlayerTypes eOwner, const CvPlot* pTreatAsCampus,
 		const CvPlot* pBlocked, std::vector<const CvPlot*>& aCluster) const;
 	int getResearchCampusClusterGain(PlayerTypes ePlayer) const;
+
+	// Forestry adjacency: Lumber Mill "Forest Stand" (+1 Production per 2
+	// adjacent Forests, capped) and Workshop "Timber Yard" (+1 Production next
+	// to an owned Lumber Mill). piCount receives the contributor count.
+	enum { LUMBERMILL_FOREST_STAND_CAP = 3, TIMBER_YARD_PRODUCTION = 1 };
+	int getForestryAdjacencyYield(ImprovementTypes eImprovement, YieldTypes eYield, PlayerTypes ePlayer, int* piCount) const;
 
 	// Shared, read-only landmark preview used by both tooltip paths. Fills kOut
 	// from the same scans that the runtime yield/Research helpers use.
