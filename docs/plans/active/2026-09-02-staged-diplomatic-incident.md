@@ -1,6 +1,7 @@
 # Staged Diplomatic Incident Spy Mission
 
 - Status: `implemented_pending_gameplay_validation`
+- Follow-up: save/reload and multiplayer OOS acceptance tracked in issue #161.
 - Owner / agent: GitHub Copilot CLI
 - Last updated: `2026-09-02`
 

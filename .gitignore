@@ -39,3 +39,6 @@ demo_flow/
 dowager_test.wav
 lincoln_test_*.wav
 dramatic_test*.wav
+
+# Playwright MCP browser-tool session logs and snapshots
+.playwright-mcp/

@@ -1,6 +1,6 @@
 # Thirteen-Leader Expansion
 
-- Status: `implementation integrated, required gate passed`; thirteen packages /72 selectable civilizations; manual acceptance blocked and one historical tools-test failure remains.
+- Status: `accepted by owner (2026-12-11)`; thirteen packages / 72 selectable civilizations. The 11 recorded tools-test failures no longer reproduce (80/80 pass on 2026-12-11). In-game checks tracked in issue #161 (playtest checklist). No further expansion wave is planned.
 - Owner / agent: repository owner / GitHub Copilot.
 - Last updated: `2026-10-01`.
 

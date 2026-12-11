@@ -1,6 +1,7 @@
 # Expansion Leader Voice Pass
 
 - Status: `complete`
+- Follow-up: in-game playback of every leader voice is unverified; tracked in issue #160.
 - Owner / agent: Copilot
 - Last updated: `2026-10-23`
 

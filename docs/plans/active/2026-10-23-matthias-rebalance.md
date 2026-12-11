@@ -1,6 +1,7 @@
 # Matthias Corvinus Rebalance
 
 - Status: `implemented_pending_gameplay_smoke`
+- Follow-up: In-game checks tracked in issue #161 (playtest checklist).
 - Owner / agent: GitHub Copilot CLI
 - Last updated: `2026-10-23`
 

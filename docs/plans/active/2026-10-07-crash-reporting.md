@@ -1,6 +1,7 @@
 # One-Command Crash Reporting
 
 - Status: `complete; manual runtime acceptance pending`
+- Follow-up: real-crash acceptance tracked in issue #161.
 - Owner / agent: GitHub Copilot CLI
 - Last updated: `2026-10-07`
 

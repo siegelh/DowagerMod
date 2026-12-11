@@ -1,6 +1,7 @@
 # Expansion Leader Balance and Research Campus Clustering
 
 - Status: `implementation complete; installed-game validation pending`
+- Follow-up: In-game checks tracked in issue #161 (playtest checklist).
 - Owner / agent: GitHub Copilot
 - Last updated: `2026-10-23`
 

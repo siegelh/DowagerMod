@@ -6,6 +6,17 @@
 - Branch: `agent-baseline-leader-chatter-sol-leader-update`
 - Current implementation head: `046656da1`
 
+## Branch status (2026-12-11)
+
+- Active play/development branch:
+  `agent-baseline-leader-chatter-sol-leader-update-visual-overhaul-new-leaders`
+  (worktree `C:\DowagerMod-new-leaders`). It contains all sol-leader-update
+  work, including the Barclay uniform (`cb87ce542`).
+- `...-new-leaders-guilds` is parked: kept on origin, known broken in play,
+  not to be used or merged.
+- No further new-leader wave is planned.
+- Remaining in-game acceptance: issue #161. Leader voice playback: issue #160.
+
 ## Purpose
 
 This is the consolidated current-state record for the July roster, landmark,

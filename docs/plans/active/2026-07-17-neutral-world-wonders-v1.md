@@ -1,6 +1,7 @@
 # Neutral World Wonders v1
 
 - Status: `complete`
+- Follow-up: installed indicator, save/reload and two-client checks tracked in issue #161.
 - Owner / agent: Copilot
 - Last updated: `2026-07-17` (expanded to 14 wonders)
 
