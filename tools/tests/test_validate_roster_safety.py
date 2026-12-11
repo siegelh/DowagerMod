@@ -39,6 +39,30 @@ class RosterValidatorTests(unittest.TestCase):
         self.assertEqual(len(validator.errors), 1)
         self.assertIn("undefined InfoType", validator.errors[0])
 
+    def test_only_newly_added_text_keys_can_introduce_duplicates(self) -> None:
+        validator = object.__new__(MODULE.Validator)
+        validator.root = SCRIPT.parent.parent
+        stock = validator.root / "stock.xml"
+        override = validator.root / "override.xml"
+
+        def entry(key: str) -> ET.Element:
+            return ET.fromstring(f"<TEXT><Tag>{key}</Tag><English>text</English></TEXT>")
+
+        catalog = {
+            "TXT_KEY_INHERITED": [(stock, entry("TXT_KEY_INHERITED")), (override, entry("TXT_KEY_INHERITED"))],
+            "TXT_KEY_NEW": [(stock, entry("TXT_KEY_NEW")), (override, entry("TXT_KEY_NEW"))],
+        }
+        validator.text_catalog = lambda: (catalog, {stock, override})
+        validator.changed = {"override.xml"}
+        validator.old_text_keys = lambda path: {"TXT_KEY_INHERITED"} if path == "override.xml" else set()
+        validator.old_leaf_values = lambda _: set()
+        validator.xml_files = []
+        validator.parse = lambda _: None
+        validator.errors = []
+        validator.validate_localization()
+        self.assertEqual(len(validator.errors), 1)
+        self.assertIn("TXT_KEY_NEW is duplicated", validator.errors[0])
+
     def test_reviewed_names_do_not_skip_real_dependencies_or_changed_models(self) -> None:
         validator = object.__new__(MODULE.Validator)
         payload = b"DP_N5.nif\x00real.dds\x00real.tga\x00missing.nif\x00"

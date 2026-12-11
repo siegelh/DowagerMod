@@ -650,6 +650,12 @@ class AdditiveRosterExactContractTests(unittest.TestCase):
                     (current_tech.text or "").strip(), approved_tech[type_name]
                 )
                 current_tech.text = child(baseline, "TechPrereq").text
+                # Founding needs no active composites (user decision 2026-12-11).
+                current_founding = child(current, "iFoundingMinActiveBuildingClasses")
+                self.assertEqual((current_founding.text or "").strip(), "0")
+                current_founding.text = child(
+                    baseline, "iFoundingMinActiveBuildingClasses"
+                ).text
                 self.assert_node_equal(
                     current, baseline, CORPORATIONS, type_name
                 )

@@ -83,7 +83,7 @@ CORPORATION_FAMILIES = (
         'short_label': 'Provisions',
         'corporation': 'CORPORATION_1',
         'hq_building': 'BUILDING_CORPORATION_1',
-        'min_active_composites': 3,
+        'min_active_composites': 0,
         'prereq_goods': ('BONUS_FLOUR', 'BONUS_CURED_MEATS', 'BONUS_PRESERVED_SEAFOOD', 'BONUS_FRUIT_PRESERVES'),
         'operating_goods': ('BONUS_FLOUR', 'BONUS_CURED_MEATS', 'BONUS_PRESERVED_SEAFOOD', 'BONUS_FRUIT_PRESERVES'),
         'composites': (
@@ -99,7 +99,7 @@ CORPORATION_FAMILIES = (
         'short_label': 'Hospitality',
         'corporation': 'CORPORATION_2',
         'hq_building': 'BUILDING_CORPORATION_2',
-        'min_active_composites': 3,
+        'min_active_composites': 0,
         'prereq_goods': ('BONUS_VINTAGE_WINE', 'BONUS_CONFECTIONS'),
         'operating_goods': ('BONUS_VINTAGE_WINE', 'BONUS_CONFECTIONS'),
         'composites': (
@@ -117,7 +117,7 @@ CORPORATION_FAMILIES = (
         'short_label': 'Luxury',
         'corporation': 'CORPORATION_3',
         'hq_building': 'BUILDING_CORPORATION_3',
-        'min_active_composites': 3,
+        'min_active_composites': 0,
         'prereq_goods': ('BONUS_FINE_SILK', 'BONUS_FINE_DYES', 'BONUS_CUT_GEMS', 'BONUS_GOLD_BULLION', 'BONUS_WORKED_SILVER', 'BONUS_FINE_FURS'),
         'operating_goods': ('BONUS_FINE_SILK', 'BONUS_FINE_DYES', 'BONUS_CUT_GEMS', 'BONUS_GOLD_BULLION', 'BONUS_WORKED_SILVER', 'BONUS_FINE_FURS'),
         'composites': (
@@ -134,7 +134,7 @@ CORPORATION_FAMILIES = (
         'short_label': 'Court',
         'corporation': 'CORPORATION_4',
         'hq_building': 'BUILDING_CORPORATION_4',
-        'min_active_composites': 3,
+        'min_active_composites': 0,
         'prereq_goods': ('BONUS_IVORY_CARVINGS', 'BONUS_LAMP_OIL', 'BONUS_MARBLE_STATUARY'),
         'operating_goods': ('BONUS_IVORY_CARVINGS', 'BONUS_LAMP_OIL', 'BONUS_MARBLE_STATUARY'),
         'composites': (
@@ -154,7 +154,7 @@ CORPORATION_FAMILIES = (
         'short_label': 'Aromatics',
         'corporation': 'CORPORATION_5',
         'hq_building': 'BUILDING_CORPORATION_5',
-        'min_active_composites': 3,
+        'min_active_composites': 0,
         'prereq_goods': ('BONUS_TEMPLE_INCENSE', 'BONUS_SPICE_BLENDS'),
         'operating_goods': ('BONUS_TEMPLE_INCENSE', 'BONUS_SPICE_BLENDS'),
         'composites': (
@@ -171,7 +171,7 @@ CORPORATION_FAMILIES = (
         'short_label': 'Media',
         'corporation': 'CORPORATION_6',
         'hq_building': 'BUILDING_CORPORATION_6',
-        'min_active_composites': 3,
+        'min_active_composites': 0,
         'prereq_goods': ('BONUS_STAGE_PLAYS', 'BONUS_MASTER_RECORDINGS', 'BONUS_FILM_PRINTS'),
         'operating_goods': ('BONUS_STAGE_PLAYS', 'BONUS_MASTER_RECORDINGS', 'BONUS_FILM_PRINTS'),
         'composites': (

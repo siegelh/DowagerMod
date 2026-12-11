@@ -33,9 +33,14 @@
   - Provisions: Biology + Corporation
   - Media: Electricity + Corporation
   - All others: Corporation only
-- Founding composites: the advisor's "Found: N active composites" hint is
-  enforced in `CvCity.cpp` (`hasActiveCorporationFoundingPrereqs`), so the rule
-  and the text were both left unchanged.
+- Founding: Corporation tech(s) + Great Merchant only (user chose "fix the
+  text", not "enforce composites"). The DLL gate
+  `CvPlayer::hasActiveCorporationFoundingPrereqs` is data-driven and enforced
+  `iFoundingMinActiveBuildingClasses` = 3; that is now 0 for `CORPORATION_1..6`
+  (it returns true when the minimum is 0, and the DLL tooltip line is skipped).
+  The advisor shows "Found: Corporation tech + Great Merchant" and marks a
+  corporation ready once its HQ techs are known; corporation pedia/strategy and
+  the Corporations concept page no longer mention a composite requirement.
 - Research Campus:
   - A cluster is the 8-direction connected group of the same owner's Campuses.
   - Each Campus produces 2 + adjacent Hills + adjacent empty Peaks + the
@@ -48,7 +53,10 @@
 ## Runtime Paths Changed
 
 - XML:
-  - `Assets/XML/GameInfo/CIV4CorporationInfo.xml`
+  - `Assets/XML/GameInfo/CIV4CorporationInfo.xml` (gold, techs, founding
+    minimum 0)
+  - `Assets/Python/Screens/CvIndustryAdvisor.py` and `CvIndustryFlowData.py`
+    (founding hint and readiness)
   - `Assets/XML/Buildings/CIV4BuildingInfos.xml` (`BUILDING_CORPORATION_1..6`)
   - Text: `ZZZ_CIV4GameText_IndustrySupplyChains.xml` (corporation Civilopedia
     and strategy) and `ZZZ_CIV4GameText_Landmarks.xml` (Campus Civilopedia, build

@@ -314,7 +314,13 @@ class Validator:
         for key, entries in sorted(catalog.items()):
             touched_entries = [(path, node) for path, node in entries if path in selected_text]
             live_entries = [(path, node) for path, node in entries if path in bts_text_files]
-            if touched_entries and len(live_entries) > 1:
+            # Only a key newly added to a touched file can introduce a duplicate; keys the
+            # file already defined at HEAD are inherited overrides, not new debt.
+            new_touched = [
+                path for path, _ in touched_entries
+                if key not in self.old_text_keys(relative(path, self.root))
+            ]
+            if new_touched and len(live_entries) > 1:
                 places = ", ".join(relative(path, self.root) for path, _ in live_entries)
                 self.fail(f"localization key {key} is duplicated in live BtS text: {places}")
             for path, node in touched_entries:
@@ -381,6 +387,28 @@ class Validator:
                         f"{repo_path}: removed localization key {key} is still referenced by "
                         f"{next(iter(sorted(referenced[key])))}"
                     )
+
+    def old_text_keys(self, repo_path: str) -> set[str]:
+        cache = self.__dict__.setdefault("_old_text_keys", {})
+        if repo_path not in cache:
+            proc = subprocess.run(
+                ["git", "-C", str(self.root), "show", f"HEAD:{repo_path}"],
+                capture_output=True,
+            )
+            keys: set[str] = set()
+            if not proc.returncode:
+                try:
+                    root = ET.fromstring(proc.stdout)
+                except ET.ParseError:
+                    root = None
+                if root is not None:
+                    keys = {
+                        direct_text(node, "Tag")
+                        for node in root.iter()
+                        if local_name(node.tag) == "TEXT" and direct_text(node, "Tag")
+                    }
+            cache[repo_path] = keys
+        return cache[repo_path]
 
     def old_leaf_values(self, repo_path: str) -> set[str]:
         proc = subprocess.run(

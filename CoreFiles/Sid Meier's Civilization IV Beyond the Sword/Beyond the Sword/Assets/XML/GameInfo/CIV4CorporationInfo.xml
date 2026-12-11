@@ -50,7 +50,7 @@
 			<MovieFile>NONE</MovieFile>
 			<MovieSound>NONE</MovieSound>
 			<Sound>AS2D_BUILD_BANK</Sound>
-			<iFoundingMinActiveBuildingClasses>3</iFoundingMinActiveBuildingClasses>
+			<iFoundingMinActiveBuildingClasses>0</iFoundingMinActiveBuildingClasses>
 			<bCountDistinctPrereqBonusesOnly>1</bCountDistinctPrereqBonusesOnly>
 			<iMaxPrereqBonusCountPerType>1</iMaxPrereqBonusCountPerType>
 		</CorporationInfo>
@@ -98,7 +98,7 @@
 			<MovieFile>NONE</MovieFile>
 			<MovieSound>NONE</MovieSound>
 			<Sound>AS2D_BUILD_BANK</Sound>
-			<iFoundingMinActiveBuildingClasses>3</iFoundingMinActiveBuildingClasses>
+			<iFoundingMinActiveBuildingClasses>0</iFoundingMinActiveBuildingClasses>
 			<bCountDistinctPrereqBonusesOnly>1</bCountDistinctPrereqBonusesOnly>
 			<iMaxPrereqBonusCountPerType>1</iMaxPrereqBonusCountPerType>
 		</CorporationInfo>
@@ -149,7 +149,7 @@
 			<MovieFile>NONE</MovieFile>
 			<MovieSound>NONE</MovieSound>
 			<Sound>AS2D_BUILD_BANK</Sound>
-			<iFoundingMinActiveBuildingClasses>3</iFoundingMinActiveBuildingClasses>
+			<iFoundingMinActiveBuildingClasses>0</iFoundingMinActiveBuildingClasses>
 			<bCountDistinctPrereqBonusesOnly>1</bCountDistinctPrereqBonusesOnly>
 			<iMaxPrereqBonusCountPerType>1</iMaxPrereqBonusCountPerType>
 		</CorporationInfo>
@@ -200,7 +200,7 @@
 			<MovieFile>NONE</MovieFile>
 			<MovieSound>NONE</MovieSound>
 			<Sound>AS2D_BUILD_BANK</Sound>
-			<iFoundingMinActiveBuildingClasses>3</iFoundingMinActiveBuildingClasses>
+			<iFoundingMinActiveBuildingClasses>0</iFoundingMinActiveBuildingClasses>
 			<bCountDistinctPrereqBonusesOnly>1</bCountDistinctPrereqBonusesOnly>
 			<iMaxPrereqBonusCountPerType>1</iMaxPrereqBonusCountPerType>
 		</CorporationInfo>
@@ -247,7 +247,7 @@
 			<MovieFile>NONE</MovieFile>
 			<MovieSound>NONE</MovieSound>
 			<Sound>AS2D_BUILD_BANK</Sound>
-			<iFoundingMinActiveBuildingClasses>3</iFoundingMinActiveBuildingClasses>
+			<iFoundingMinActiveBuildingClasses>0</iFoundingMinActiveBuildingClasses>
 			<bCountDistinctPrereqBonusesOnly>1</bCountDistinctPrereqBonusesOnly>
 			<iMaxPrereqBonusCountPerType>1</iMaxPrereqBonusCountPerType>
 		</CorporationInfo>
@@ -294,7 +294,7 @@
 			<MovieFile>NONE</MovieFile>
 			<MovieSound>NONE</MovieSound>
 			<Sound>AS2D_BUILD_BANK</Sound>
-			<iFoundingMinActiveBuildingClasses>3</iFoundingMinActiveBuildingClasses>
+			<iFoundingMinActiveBuildingClasses>0</iFoundingMinActiveBuildingClasses>
 			<bCountDistinctPrereqBonusesOnly>1</bCountDistinctPrereqBonusesOnly>
 			<iMaxPrereqBonusCountPerType>1</iMaxPrereqBonusCountPerType>
 		</CorporationInfo>

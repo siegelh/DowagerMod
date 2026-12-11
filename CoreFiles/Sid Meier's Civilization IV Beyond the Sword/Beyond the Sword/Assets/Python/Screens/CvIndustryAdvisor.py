@@ -422,14 +422,6 @@ class CvIndustryAdvisor:
                 return False
         return True
 
-    def _familyActiveCompositeCount(self, kFamily):
-        iCount = 0
-        for szBuilding in kFamily['composites']:
-            eBuilding = self._infoType(szBuilding)
-            if self._buildingSummary(eBuilding)['active'] > 0:
-                iCount += 1
-        return iCount
-
     def _stateForCorporation(self, szCorp):
         if self.corporationStateCache.has_key(szCorp):
             return self.corporationStateCache[szCorp]
@@ -456,17 +448,11 @@ class CvIndustryAdvisor:
             self.corporationStateCache[szCorp] = kState
             return kState
 
-        bHasTechs = self._familyHasRequiredTechs(kFamily)
-        iActive = self._familyActiveCompositeCount(kFamily)
-        iMin = kFamily['min_active_composites']
-        szProgress = u'%d/%d composites' % (iActive, iMin)
-
-        if bHasTechs and iActive >= iMin:
-            kState = {'state': 'ready', 'detail': u'Ready to found'}
-        elif bHasTechs or iActive > 0:
-            kState = {'state': 'blocked', 'detail': szProgress}
+        # Founding needs only the HQ techs and a Great Merchant; composites are not required.
+        if self._familyHasRequiredTechs(kFamily):
+            kState = {'state': 'ready', 'detail': u'Ready to found (Great Merchant)'}
         else:
-            kState = {'state': 'unavailable', 'detail': u'No founding progress'}
+            kState = {'state': 'unavailable', 'detail': u'Needs founding techs'}
 
         self.corporationStateCache[szCorp] = kState
         return kState
@@ -597,7 +583,7 @@ class CvIndustryAdvisor:
             kState = self._stateForCorporation(kNode['gameType'])
             kFamily = CvIndustryFlowData.getCorporationFamily(kNode['filterId'])
             if kFamily is not None:
-                kRender['metaText'] = u'Found: %d active composites' % kFamily['min_active_composites']
+                kRender['metaText'] = u'Found: Corporation tech + Great Merchant'
                 for szGood in kFamily['operating_goods']:
                     kBadge = self._bonusBadge(szGood)
                     if kBadge is not None:

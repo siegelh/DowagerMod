@@ -192,7 +192,7 @@ old-save, animation or multiplayer acceptance has yet been recorded.
   - Confirm Enrico Dandolo/Venice is unchanged, including Founder mapping, Merchant actions, Palace, trait, personality, text, buttons, and art
   - Confirm Kublai retains both approved Palace layers, including the Yuan Imperial Secretariat, and each layer exposes its expected help/effects
   - Confirm Peter has Great People rate 50; Library +2 research/+1 culture; University +3 research/+1 culture; Admiralty and Collegium each 25% research
-  - Found and exercise Corporations 1-6; confirm ordered gold values 200/350/350/300/400/300 per distinct good; confirm Hospitality, Court, Aromatics and Luxury HQs are foundable right after Corporation (Great Merchant + 3 active composites), Provisions also needs Biology and Media also needs Electricity; confirm Corporation 7 remains inert
+  - Found and exercise Corporations 1-6; confirm ordered gold values 200/350/350/300/400/300 per distinct good; confirm Hospitality, Court, Aromatics and Luxury HQs are foundable right after Corporation with a Great Merchant and no active composites (the advisor shows 'Found: Corporation tech + Great Merchant'), Provisions also needs Biology and Media also needs Electricity; confirm Corporation 7 remains inert
   - Run representative AI autoplay for Geronimo, Casimir, Churchill, Peter, Stalin, and Kublai; report observed behavior and any stalls
   - Start the same fresh scenario on two clients with identical assets; confirm the restored/additive values match and no OOS occurs
   - Confirm no new worker action or art appears; Salamasina and Enrico retain only their baseline action surfaces

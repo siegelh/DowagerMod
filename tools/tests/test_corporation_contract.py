@@ -120,6 +120,13 @@ class CorporationContractTests(unittest.TestCase):
         self.assertEqual(text(node, "bCountDistinctPrereqBonusesOnly"), "0")
         self.assertEqual(text(node, "iMaxPrereqBonusCountPerType"), "0")
 
+    def test_founding_requires_no_active_composites(self) -> None:
+        # Founding is Corporation tech(s) + Great Merchant only (user decision 2026-12-11).
+        for index in range(1, 7):
+            with self.subTest(corporation=index):
+                node = self.by_type["CORPORATION_%d" % index]
+                self.assertEqual(text(node, "iFoundingMinActiveBuildingClasses"), "0")
+
 
 if __name__ == "__main__":
     unittest.main()
