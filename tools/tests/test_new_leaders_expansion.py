@@ -25,6 +25,14 @@ RESTORED_JUSTINIAN_MISSIONARIES = {
     "UNIT_JUSTINIAN_%s_MISSIONARY" % religion
     for religion in ("JEWISH", "ISLAMIC", "HINDU", "BUDDHIST", "CONFUCIAN", "TAOIST")
 }
+CORPORATION_HQ_TECHS = {
+    "BUILDING_CORPORATION_1": "TECH_BIOLOGY",
+    "BUILDING_CORPORATION_2": "TECH_CORPORATION",
+    "BUILDING_CORPORATION_3": "TECH_CORPORATION",
+    "BUILDING_CORPORATION_4": "TECH_CORPORATION",
+    "BUILDING_CORPORATION_5": "TECH_CORPORATION",
+    "BUILDING_CORPORATION_6": "TECH_ELECTRICITY",
+}
 
 
 class ExpansionWriterTests(unittest.TestCase):
@@ -208,6 +216,14 @@ class ExpansionContractTests(unittest.TestCase):
                     for before, after in zip(old, new):
                         if before.findtext("Type") == "IMPROVEMENT_RESEARCH_CAMPUS_BTG":
                             after.find("iLandmarkMinDistance").text = before.findtext("iLandmarkMinDistance")
+                if kind == "building":
+                    for before, after in zip(old, new):
+                        if before.findtext("Type") in CORPORATION_HQ_TECHS:
+                            self.assertEqual(after.findtext("PrereqTech"), CORPORATION_HQ_TECHS[before.findtext("Type")])
+                            for tag in ("PrereqTech", "TechTypes"):
+                                index = list(after).index(after.find(tag))
+                                after.remove(after.find(tag))
+                                after.insert(index, copy.deepcopy(before.find(tag)))
                 if kind == "civ":
                     for after in new:
                         if after.findtext("Type") == "CIVILIZATION_BYZANTIUM":

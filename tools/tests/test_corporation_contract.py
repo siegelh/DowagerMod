@@ -45,13 +45,14 @@ class CorporationContractTests(unittest.TestCase):
         cls.by_type = {text(node, "Type"): node for node in entries}
 
     def test_active_corporation_commerce_outputs_are_exact(self) -> None:
+        # 2026-12 rebalance: every corporation nets positive Gold after upkeep.
         expected = {
-            "CORPORATION_1": [100, 0, 0, 0],
-            "CORPORATION_2": [200, 0, 100, 0],
+            "CORPORATION_1": [200, 0, 0, 0],
+            "CORPORATION_2": [350, 0, 100, 0],
             "CORPORATION_3": [350, 0, 100, 0],
-            "CORPORATION_4": [100, 0, 150, 100],
-            "CORPORATION_5": [250, 0, 150, 0],
-            "CORPORATION_6": [200, 0, 200, 0],
+            "CORPORATION_4": [300, 0, 150, 100],
+            "CORPORATION_5": [400, 0, 150, 0],
+            "CORPORATION_6": [300, 0, 200, 0],
         }
         self.assertEqual(
             {
@@ -60,6 +61,30 @@ class CorporationContractTests(unittest.TestCase):
             },
             expected,
         )
+
+    def test_corporation_techs_cluster_around_corporation(self) -> None:
+        expected = {
+            "CORPORATION_1": "TECH_BIOLOGY",
+            "CORPORATION_2": "TECH_CORPORATION",
+            "CORPORATION_3": "TECH_CORPORATION",
+            "CORPORATION_4": "TECH_CORPORATION",
+            "CORPORATION_5": "TECH_CORPORATION",
+            "CORPORATION_6": "TECH_ELECTRICITY",
+        }
+        self.assertEqual(
+            {corporation: text(self.by_type[corporation], "TechPrereq") for corporation in expected},
+            expected,
+        )
+        buildings = ROOT / "CoreFiles" / "Sid Meier's Civilization IV Beyond the Sword" / "Beyond the Sword" / "Assets" / "XML" / "Buildings" / "CIV4BuildingInfos.xml"
+        hq = {
+            text(node, "Type"): node
+            for node in ET.parse(buildings).getroot().iter()
+            if local_name(node.tag) == "BuildingInfo" and text(node, "Type").startswith("BUILDING_CORPORATION_")
+        }
+        for index, tech in enumerate(expected.values(), start=1):
+            node = hq["BUILDING_CORPORATION_%d" % index]
+            techs = {text(node, "PrereqTech")} | {(t.text or "").strip() for t in child(node, "TechTypes")}
+            self.assertEqual(techs - {"NONE"}, {tech, "TECH_CORPORATION"})
 
     def test_active_corporation_non_gold_outputs_are_preserved(self) -> None:
         expected = {

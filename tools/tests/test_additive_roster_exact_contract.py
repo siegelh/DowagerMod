@@ -621,12 +621,20 @@ class AdditiveRosterExactContractTests(unittest.TestCase):
 
     def test_corporations_only_change_approved_gold_value(self) -> None:
         approved_gold = {
-            "CORPORATION_1": "100",
-            "CORPORATION_2": "200",
+            "CORPORATION_1": "200",
+            "CORPORATION_2": "350",
             "CORPORATION_3": "350",
-            "CORPORATION_4": "100",
-            "CORPORATION_5": "250",
-            "CORPORATION_6": "200",
+            "CORPORATION_4": "300",
+            "CORPORATION_5": "400",
+            "CORPORATION_6": "300",
+        }
+        approved_tech = {
+            "CORPORATION_1": "TECH_BIOLOGY",
+            "CORPORATION_2": "TECH_CORPORATION",
+            "CORPORATION_3": "TECH_CORPORATION",
+            "CORPORATION_4": "TECH_CORPORATION",
+            "CORPORATION_5": "TECH_CORPORATION",
+            "CORPORATION_6": "TECH_ELECTRICITY",
         }
         for type_name, value in approved_gold.items():
             with self.subTest(type=type_name, path=CORPORATIONS):
@@ -637,6 +645,11 @@ class AdditiveRosterExactContractTests(unittest.TestCase):
                 baseline_values = child(baseline, "CommercesProduced")
                 self.assertEqual((current_values[0].text or "").strip(), value)
                 current_values[0].text = baseline_values[0].text
+                current_tech = child(current, "TechPrereq")
+                self.assertEqual(
+                    (current_tech.text or "").strip(), approved_tech[type_name]
+                )
+                current_tech.text = child(baseline, "TechPrereq").text
                 self.assert_node_equal(
                     current, baseline, CORPORATIONS, type_name
                 )

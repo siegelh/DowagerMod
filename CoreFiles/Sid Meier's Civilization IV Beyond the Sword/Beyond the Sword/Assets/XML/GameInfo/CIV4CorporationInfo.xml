@@ -10,7 +10,7 @@
 			<Type>CORPORATION_1</Type>
 			<Description>TXT_KEY_CORPORATION_1</Description>
 			<Civilopedia>TXT_KEY_CORPORATION_1_PEDIA</Civilopedia>
-			<TechPrereq>TECH_REFRIGERATION</TechPrereq>
+			<TechPrereq>TECH_BIOLOGY</TechPrereq>
 			<FreeUnitClass>NONE</FreeUnitClass>
 			<iSpreadFactor>180</iSpreadFactor>
 			<iSpreadCost>50</iSpreadCost>
@@ -36,7 +36,7 @@
 			</HeadquarterCommerces>
 			<BonusProduced>NONE</BonusProduced>
 			<CommercesProduced>
-				<iCommerceProduced>100</iCommerceProduced>
+				<iCommerceProduced>200</iCommerceProduced>
 				<iCommerceProduced>0</iCommerceProduced>
 				<iCommerceProduced>0</iCommerceProduced>
 				<iCommerceProduced>0</iCommerceProduced>
@@ -58,7 +58,7 @@
 			<Type>CORPORATION_2</Type>
 			<Description>TXT_KEY_CORPORATION_2</Description>
 			<Civilopedia>TXT_KEY_CORPORATION_2_PEDIA</Civilopedia>
-			<TechPrereq>TECH_MONARCHY</TechPrereq>
+			<TechPrereq>TECH_CORPORATION</TechPrereq>
 			<FreeUnitClass>NONE</FreeUnitClass>
 			<iSpreadFactor>180</iSpreadFactor>
 			<iSpreadCost>55</iSpreadCost>
@@ -84,7 +84,7 @@
 			</HeadquarterCommerces>
 			<BonusProduced>NONE</BonusProduced>
 			<CommercesProduced>
-				<iCommerceProduced>200</iCommerceProduced>
+				<iCommerceProduced>350</iCommerceProduced>
 				<iCommerceProduced>0</iCommerceProduced>
 				<iCommerceProduced>100</iCommerceProduced>
 				<iCommerceProduced>0</iCommerceProduced>
@@ -106,7 +106,7 @@
 			<Type>CORPORATION_3</Type>
 			<Description>TXT_KEY_CORPORATION_3</Description>
 			<Civilopedia>TXT_KEY_CORPORATION_3_PEDIA</Civilopedia>
-			<TechPrereq>TECH_BANKING</TechPrereq>
+			<TechPrereq>TECH_CORPORATION</TechPrereq>
 			<FreeUnitClass>NONE</FreeUnitClass>
 			<iSpreadFactor>170</iSpreadFactor>
 			<iSpreadCost>60</iSpreadCost>
@@ -157,7 +157,7 @@
 			<Type>CORPORATION_4</Type>
 			<Description>TXT_KEY_CORPORATION_4</Description>
 			<Civilopedia>TXT_KEY_CORPORATION_4_PEDIA</Civilopedia>
-			<TechPrereq>TECH_AESTHETICS</TechPrereq>
+			<TechPrereq>TECH_CORPORATION</TechPrereq>
 			<FreeUnitClass>NONE</FreeUnitClass>
 			<iSpreadFactor>160</iSpreadFactor>
 			<iSpreadCost>60</iSpreadCost>
@@ -186,7 +186,7 @@
 			</HeadquarterCommerces>
 			<BonusProduced>NONE</BonusProduced>
 			<CommercesProduced>
-				<iCommerceProduced>100</iCommerceProduced>
+				<iCommerceProduced>300</iCommerceProduced>
 				<iCommerceProduced>0</iCommerceProduced>
 				<iCommerceProduced>150</iCommerceProduced>
 				<iCommerceProduced>100</iCommerceProduced>
@@ -208,7 +208,7 @@
 			<Type>CORPORATION_5</Type>
 			<Description>TXT_KEY_CORPORATION_5</Description>
 			<Civilopedia>TXT_KEY_CORPORATION_5_PEDIA</Civilopedia>
-			<TechPrereq>TECH_DRAMA</TechPrereq>
+			<TechPrereq>TECH_CORPORATION</TechPrereq>
 			<FreeUnitClass>NONE</FreeUnitClass>
 			<iSpreadFactor>180</iSpreadFactor>
 			<iSpreadCost>55</iSpreadCost>
@@ -233,7 +233,7 @@
 			</HeadquarterCommerces>
 			<BonusProduced>NONE</BonusProduced>
 			<CommercesProduced>
-				<iCommerceProduced>250</iCommerceProduced>
+				<iCommerceProduced>400</iCommerceProduced>
 				<iCommerceProduced>0</iCommerceProduced>
 				<iCommerceProduced>150</iCommerceProduced>
 				<iCommerceProduced>0</iCommerceProduced>
@@ -255,7 +255,7 @@
 			<Type>CORPORATION_6</Type>
 			<Description>TXT_KEY_CORPORATION_6</Description>
 			<Civilopedia>TXT_KEY_CORPORATION_6_PEDIA</Civilopedia>
-			<TechPrereq>TECH_MASS_MEDIA</TechPrereq>
+			<TechPrereq>TECH_ELECTRICITY</TechPrereq>
 			<FreeUnitClass>NONE</FreeUnitClass>
 			<iSpreadFactor>160</iSpreadFactor>
 			<iSpreadCost>65</iSpreadCost>
@@ -280,7 +280,7 @@
 			</HeadquarterCommerces>
 			<BonusProduced>NONE</BonusProduced>
 			<CommercesProduced>
-				<iCommerceProduced>200</iCommerceProduced>
+				<iCommerceProduced>300</iCommerceProduced>
 				<iCommerceProduced>0</iCommerceProduced>
 				<iCommerceProduced>200</iCommerceProduced>
 				<iCommerceProduced>0</iCommerceProduced>
