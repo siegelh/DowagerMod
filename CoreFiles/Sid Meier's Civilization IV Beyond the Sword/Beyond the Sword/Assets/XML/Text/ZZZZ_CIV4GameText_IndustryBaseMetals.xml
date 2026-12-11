@@ -1,0 +1,63 @@
+<?xml version="1.0"?>
+<Civ4GameText xmlns="http://www.firaxis.com">
+  <TEXT>
+    <Tag>TXT_KEY_BONUS_WROUGHT_IRON</Tag>
+    <English>Wrought Iron</English>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_BONUS_WROUGHT_IRON_PEDIA</Tag>
+    <English>Processed good produced by a [LINK=BUILDING_INDUSTRY_FOUNDRY]Foundry[\LINK] from a city's own mined Iron. Each active Foundry adds one Wrought Iron to your trade network. Wrought Iron gives no health or happiness by itself, does not count as Iron for unit requirements, and never appears on the map; you can trade it to other civilizations like any other resource.</English>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_BUILDING_INDUSTRY_FOUNDRY</Tag>
+    <English>Foundry</English>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_BUILDING_INDUSTRY_FOUNDRY_PEDIA</Tag>
+    <English>[BOLD]Requires:[\BOLD] Iron Working, a Forge in the city, and a mined Iron resource inside the city's borders and workable radius that is connected to your trade network.[PARAGRAPH:1][BOLD]Effects:[\BOLD] +10% [ICON_PRODUCTION] Production in this city and +1 [LINK=BONUS_WROUGHT_IRON]Wrought Iron[\LINK] for your trade network. It is a Local Processing Industry: a city can run at most two of these, and it stops producing (and loses its bonuses) while the city has no improved, connected Iron inside its borders and workable radius.[PARAGRAPH:1]Village foundries smelted bloomery iron into bars and tools, turning raw ore into the stock that smiths and builders depend on.</English>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_BUILDING_INDUSTRY_FOUNDRY_STRATEGY</Tag>
+    <English>Build in a city that works mined Iron and already has a Forge. Gives +10% production and a tradeable Wrought Iron good.</English>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_BONUS_BRONZE_INGOTS</Tag>
+    <English>Bronze Ingots</English>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_BONUS_BRONZE_INGOTS_PEDIA</Tag>
+    <English>Processed good produced by a [LINK=BUILDING_INDUSTRY_COPPERSMITHS_HALL]Coppersmiths' Hall[\LINK] from a city's own mined Copper. Each active Coppersmiths' Hall adds one Bronze Ingots to your trade network. Bronze Ingots give no health or happiness by themselves, do not count as Copper for unit requirements, and never appear on the map; you can trade them to other civilizations like any other resource.</English>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_BUILDING_INDUSTRY_COPPERSMITHS_HALL</Tag>
+    <English>Coppersmiths' Hall</English>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_BUILDING_INDUSTRY_COPPERSMITHS_HALL_PEDIA</Tag>
+    <English>[BOLD]Requires:[\BOLD] Bronze Working, Barracks in the city, and a mined Copper resource inside the city's borders and workable radius that is connected to your trade network.[PARAGRAPH:1][BOLD]Effects:[\BOLD] Melee units built in this city start with +2 experience, and the city adds +1 [LINK=BONUS_BRONZE_INGOTS]Bronze Ingots[\LINK] to your trade network. It is a Local Processing Industry: a city can run at most two of these, and it stops producing (and loses its bonuses) while the city has no improved, connected Copper inside its borders and workable radius.[PARAGRAPH:1]Coppersmiths alloyed and cast bronze into ingots, blades, and armor fittings for the city's garrison.</English>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_BUILDING_INDUSTRY_COPPERSMITHS_HALL_STRATEGY</Tag>
+    <English>Build in a Copper city that trains your infantry. Melee units built there get +2 experience, and you gain a tradeable Bronze Ingots good.</English>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_BONUS_CUT_STONE</Tag>
+    <English>Cut Stone</English>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_BONUS_CUT_STONE_PEDIA</Tag>
+    <English>Processed good produced by a [LINK=BUILDING_INDUSTRY_STONECUTTERS_YARD]Stonecutters' Yard[\LINK] from a city's own quarried Stone. Each active Stonecutters' Yard adds one Cut Stone to your trade network. Cut Stone gives no health or happiness by itself, does not count as Stone for wonder production bonuses, and never appears on the map; you can trade it to other civilizations like any other resource.</English>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_BUILDING_INDUSTRY_STONECUTTERS_YARD</Tag>
+    <English>Stonecutters' Yard</English>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_BUILDING_INDUSTRY_STONECUTTERS_YARD_PEDIA</Tag>
+    <English>[BOLD]Requires:[\BOLD] Masonry and a quarried Stone resource inside the city's borders and workable radius that is connected to your trade network.[PARAGRAPH:1][BOLD]Effects:[\BOLD] +2 [ICON_PRODUCTION] Production in this city, one Engineer specialist slot (Engineers add production and Great Engineer points), and +1 [LINK=BONUS_CUT_STONE]Cut Stone[\LINK] for your trade network. It is a Local Processing Industry: a city can run at most two of these, and it stops producing (and loses its bonuses) while the city has no improved, connected Stone inside its borders and workable radius.[PARAGRAPH:1]Masons squared and dressed quarry blocks so builders could raise walls, temples, and monuments faster.</English>
+  </TEXT>
+  <TEXT>
+    <Tag>TXT_KEY_BUILDING_INDUSTRY_STONECUTTERS_YARD_STRATEGY</Tag>
+    <English>Build early in a city with quarried Stone. Gives +2 production and an Engineer slot to help with wonders and Great Engineers, plus a tradeable Cut Stone good.</English>
+  </TEXT>
+</Civ4GameText>

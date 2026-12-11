@@ -31,6 +31,9 @@ PROCESSING_CHAINS = (
     {'building': 'BUILDING_INDUSTRY_CANNERY', 'raws': ('BONUS_FISH', 'BONUS_CLAM', 'BONUS_CRAB'), 'synthetic': 'BONUS_PRESERVED_SEAFOOD'},
     {'building': 'BUILDING_INDUSTRY_FRUIT_PRESERVERS', 'raws': ('BONUS_BANANA',), 'synthetic': 'BONUS_FRUIT_PRESERVES'},
     {'building': 'BUILDING_INDUSTRY_SCULPTORS_YARD', 'raws': ('BONUS_MARBLE',), 'synthetic': 'BONUS_MARBLE_STATUARY'},
+    {'building': 'BUILDING_INDUSTRY_FOUNDRY', 'raws': ('BONUS_IRON',), 'synthetic': 'BONUS_WROUGHT_IRON'},
+    {'building': 'BUILDING_INDUSTRY_COPPERSMITHS_HALL', 'raws': ('BONUS_COPPER',), 'synthetic': 'BONUS_BRONZE_INGOTS'},
+    {'building': 'BUILDING_INDUSTRY_STONECUTTERS_YARD', 'raws': ('BONUS_STONE',), 'synthetic': 'BONUS_CUT_STONE'},
 )
 
 COMPOSITE_RECIPES = (

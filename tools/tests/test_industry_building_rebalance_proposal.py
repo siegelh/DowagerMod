@@ -104,6 +104,12 @@ EXPECTED_FOOD_ROWS = {
     "BUILDING_INDUSTRY_SPICED_FISH_MARKET",
     "BUILDING_INDUSTRY_DESSERT_CELLARS",
 }
+# Industries added after the 2026-07-13 proposal (issue #155) are out of its scope.
+POST_PROPOSAL_TYPES = {
+    "BUILDING_INDUSTRY_FOUNDRY",
+    "BUILDING_INDUSTRY_COPPERSMITHS_HALL",
+    "BUILDING_INDUSTRY_STONECUTTERS_YARD",
+}
 
 
 def local(tag: str) -> str:
@@ -163,6 +169,7 @@ class IndustryBuildingRebalanceProposalTests(unittest.TestCase):
             for building in root.iter()
             if local(building.tag) == "BuildingInfo"
             and child_text(building, "Type").startswith("BUILDING_INDUSTRY_")
+            and child_text(building, "Type") not in POST_PROPOSAL_TYPES
         }
         cls.rows_by_type = {row["type"]: row for row in cls.manifest["buildings"]}
 

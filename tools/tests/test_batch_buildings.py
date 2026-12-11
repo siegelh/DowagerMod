@@ -187,6 +187,12 @@ class BuildingBatchTests(unittest.TestCase):
             for package in packages
             for spec in package.get("extra_buildings", [])
         )
+        # Industry processors appended after the expansion (issue #155).
+        expansion_buildings.extend((
+            "BUILDING_INDUSTRY_FOUNDRY",
+            "BUILDING_INDUSTRY_COPPERSMITHS_HALL",
+            "BUILDING_INDUSTRY_STONECUTTERS_YARD",
+        ))
         self.assertEqual(
             order[order.index("BUILDING_YUAN_IMPERIAL_SECRETARIAT") + 1:],
             expansion_buildings,
