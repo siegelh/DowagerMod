@@ -12,6 +12,20 @@ sys.path.insert(0, str(ROOT / "tools"))
 from add_expansion_packages import ASSETS, XML, FILES, MANIFEST, append_record, baseline, canonical, parse, trait_scalar, retarget_kfm_model, resize_portrait_button, dds_to_tga, replace_reviewed_record, append_plot_node, publish_manifest_record
 from flags.flag_pipeline import validate_manifest_against_live
 
+# Industry processors appended after the expansion (issue #155); not expansion records.
+NON_EXPANSION_BUILDINGS = {
+    "BUILDING_INDUSTRY_FOUNDRY",
+    "BUILDING_INDUSTRY_COPPERSMITHS_HALL",
+    "BUILDING_INDUSTRY_STONECUTTERS_YARD",
+}
+
+# Byzantium's non-Christian unique missionaries were restored after the expansion
+# (issue #157), without their unusable Mobility/Sentry promotions.
+RESTORED_JUSTINIAN_MISSIONARIES = {
+    "UNIT_JUSTINIAN_%s_MISSIONARY" % religion
+    for religion in ("JEWISH", "ISLAMIC", "HINDU", "BUDDHIST", "CONFUCIAN", "TAOIST")
+}
+
 
 class ExpansionWriterTests(unittest.TestCase):
     def test_reviewed_worker_edit_rejects_unrelated_drift(self):
@@ -176,6 +190,8 @@ class ExpansionContractTests(unittest.TestCase):
             with self.subTest(kind=kind):
                 old = list(self.original[kind].iter(entry_tag))
                 new = copy.deepcopy(list(self.live[kind].iter(entry_tag)))
+                if kind == "building":
+                    new = [n for n in new if n.findtext("Type") not in NON_EXPANSION_BUILDINGS]
                 improvements = [p["improvement"] for p in packages if "improvement" in p]
                 if kind == "unit":
                     builds = ["BUILD_EXP_" + spec["id"] for spec in improvements]
@@ -192,6 +208,20 @@ class ExpansionContractTests(unittest.TestCase):
                     for before, after in zip(old, new):
                         if before.findtext("Type") == "IMPROVEMENT_RESEARCH_CAMPUS_BTG":
                             after.find("iLandmarkMinDistance").text = before.findtext("iLandmarkMinDistance")
+                if kind == "civ":
+                    for after in new:
+                        if after.findtext("Type") == "CIVILIZATION_BYZANTIUM":
+                            units = after.find("Units")
+                            for unit in list(units):
+                                if unit.findtext("UnitType") in RESTORED_JUSTINIAN_MISSIONARIES:
+                                    units.remove(unit)
+                if kind == "unit":
+                    for before, after in zip(old, new):
+                        if before.findtext("Type") in RESTORED_JUSTINIAN_MISSIONARIES:
+                            self.assertEqual(len(after.find("FreePromotions")), 0)
+                            index = list(after).index(after.find("FreePromotions"))
+                            after.remove(after.find("FreePromotions"))
+                            after.insert(index, copy.deepcopy(before.find("FreePromotions")))
                 self.assertEqual([canonical(n) for n in new[:len(old)]], [canonical(n) for n in old])
                 added_count = sum("promotion" in p for p in packages) if kind == "promotion" else len(packages)
                 if kind == "building":

@@ -58,6 +58,11 @@ PROTECTED_XML_SHA256 = {
     COLOR_VALS: "455e3f437d9c3cd629ffea7cdbb98304dbd8e53fc703b71416cc694efcfa6860",
 }
 
+RESTORED_JUSTINIAN_MISSIONARIES = {
+    "UNIT_JUSTINIAN_%s_MISSIONARY" % religion
+    for religion in ("JEWISH", "ISLAMIC", "HINDU", "BUDDHIST", "CONFUCIAN", "TAOIST")
+}
+
 # CivilizationType -> (ArtDefineTag, preserved repository-relative DDS path).
 # This is deliberately embedded rather than loaded from the production session
 # report so the regression contract remains portable with the repository.
@@ -876,6 +881,16 @@ def test_protected_xml_files_are_byte_stable(
             style = next(c for c in before if c.tag.rsplit("}", 1)[-1] == "ArtStyleType")
             assert style.text == mapping[civ_type]["oldStyle"]
             style.text = mapping[civ_type]["newStyle"]
+        if path == CIVILIZATION_INFOS and civ_type == "CIVILIZATION_BYZANTIUM":
+            # Reviewed append-only delta: restored Justinian missionaries (issue #157).
+            units = next(c for c in after if c.tag.rsplit("}", 1)[-1] == "Units")
+            restored = [
+                u for u in units
+                if any(c.tag.rsplit("}", 1)[-1] == "UnitType" and c.text in RESTORED_JUSTINIAN_MISSIONARIES for c in u)
+            ]
+            assert len(restored) == len(RESTORED_JUSTINIAN_MISSIONARIES)
+            for unit in restored:
+                units.remove(unit)
         assert value(before) == value(after), civ_type
     assert len(live_nodes) >= len(old_nodes)
     additions = {next(c.text for c in n if c.tag.rsplit("}", 1)[-1] == "Type") for n in live_nodes[len(old_nodes):]}
