@@ -170,6 +170,14 @@ if ($CheckDll -and -not $SkipDll) {
             $failed = $true
             Write-Host "[GATE] DLL build failed: $($_.Exception.Message)"
         }
+        try {
+            & (Join-Path $PSScriptRoot "test_native.ps1") -RepoRoot $RepoRoot
+            Write-Host "[GATE] Native tests passed."
+        }
+        catch {
+            $failed = $true
+            Write-Host "[GATE] Native tests failed: $($_.Exception.Message)"
+        }
     }
     else {
         Write-Host "[GATE] DLL build skipped (no DLL-source changes detected)."

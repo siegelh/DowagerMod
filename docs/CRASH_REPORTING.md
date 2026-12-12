@@ -5,7 +5,9 @@
 Continue launching and playing Civilization IV: Beyond the Sword normally
 through Steam. No diagnostic game launcher is required.
 
-After a crash:
+After a crash **or a freeze** (the game stops responding; since 2026-12-12 the
+DLL watchdog writes a hang dump after 60 seconds without progress, so wait about
+a minute before closing it):
 
 1. Do **not** relaunch Civ4 first. A new launch resets
    `CvGameCoreDLL_trace.log`.
@@ -87,7 +89,10 @@ worktree and need no `.gitignore` rule.
 The report attempts to collect:
 
 - selected save/autosave;
-- newest crash-only minidump;
+- newest crash, hang (`DowagerMod-Hang-*`) or endless-AI-turn
+  (`DowagerMod-AiStuck-*`) minidump;
+- the newest flight-recorder reports (`*-flight.txt`, the last 1024 game events
+  before the incident) and `turns.log` / `turns.prev.log` per-turn timings;
 - DLL trace and relevant Civ4 Python/XML/init/network/synchronization logs;
 - recent glyph diagnostics;
 - recent Windows Application Error and Windows Error Reporting records;
@@ -161,6 +166,16 @@ CvGameCoreDLL_city_trace.on
 
 See [DLL_TRACING_WORKFLOW.md](DLL_TRACING_WORKFLOW.md) before enabling them.
 Heavy city tracing should be used only for a narrowed, reproducible incident.
+
+## Reading the dump (developer)
+
+On the machine that built the release DLL (it holds the archived PDB):
+
+```powershell
+python tools\symbolize_dump.py <evidence>\dump\DowagerMod-Hang-....dmp
+```
+
+See [DLL_TRACING_WORKFLOW.md](DLL_TRACING_WORKFLOW.md#symbols-and-reading-dumps).
 
 ## Diagnostic limits
 

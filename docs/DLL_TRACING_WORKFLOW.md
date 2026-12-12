@@ -190,3 +190,56 @@ As of 2026-03-02:
 - heavy luxury/city tracing is available but off by default
 - crash-only bounded minidumps are available without enabling either trace
 - this keeps the debug tooling available without leaving the game in a permanently slow trace-heavy state
+
+## Always-On Diagnostics (CvDiagnostics)
+
+Added 2026-12-12. Unlike the traces above, these are always on because they do
+no per-event file I/O.
+
+- **Flight recorder**: `DIAG_MARK("fmt %d", a, b, c)` stores the last 1024
+  events in memory (format strings are only formatted when written). Marks sit
+  in `CvGame::update/doTurn`, player/team/unit/selection-group/city AI entry
+  points and landmark AI scoring. Use string literals with up to three `%d`.
+- **Hang watchdog**: a background thread started on the first
+  `CvGame::update`. If the game thread stays inside `CvGame::update` with no
+  new mark for the timeout (default 60 s), it writes
+  `DowagerMod-Hang-<stamp>.dmp` plus `DowagerMod-Hang-<stamp>-flight.txt` to
+  `%LOCALAPPDATA%\DowagerMod\CrashReports\Pending` (max 3 reports per
+  session). It never reads or writes game state, so it cannot desync
+  multiplayer.
+  - Timeout: `CvGameCoreDLL_watchdog.cfg` next to the DLL (seconds, `0`
+    disables) or `CIV4_DLL_WATCHDOG_SECONDS`.
+  - Self-test: `CvGameCoreDLL_diag_stall.on` next to the DLL (or
+    `CIV4_DLL_DIAG_STALL=1`) makes the first game turn sleep past the timeout.
+- **Endless AI turn**: if an AI player still has a ready unit after 1000
+  consecutive non-busy move passes, a `CHECK ai.turnNotEnding` is recorded and
+  an `AiStuck` dump + flight report is written.
+- **Release checks**: `DIAG_CHECK(cond, "CHECK ...", a, b, c)` records a
+  failure in the flight recorder and counter (and in the trace log when
+  tracing is on). Current checks: `group.stuckInLoop`,
+  `city.pillageChainCycle`, `ai.turnNotEnding`.
+- **Turn timing log**: `%LOCALAPPDATA%\DowagerMod\Diagnostics\turns.log`, one
+  line per game turn (`wallMs`, `checks`, `marks`) and per alive player
+  (`cities`, `units`, `doTurnMs`, `unitAiMs`, `unitPasses`). The previous
+  session is kept as `turns.prev.log`.
+- **Crash dumps** also get a `-flight.txt` report.
+
+Pure logic lives in `CvDiagnosticsCore.h` and is tested by
+`tools\tests\diagnostics_core_test.cpp` via `tools\test_native.ps1`.
+
+## Symbols And Reading Dumps
+
+Release builds use `/Zi` + `/DEBUG /OPT:REF /OPT:ICF`, so code stays optimized
+and a PDB is produced. `tools\build_civ4_dll.ps1` archives each DLL with its
+PDB under `%LOCALAPPDATA%\DowagerMod\Symbols\<dll sha256>\` (override with
+`DOWAGER_SYMBOL_STORE`). Players never receive PDBs; keep the archive on the
+machine that builds releases.
+
+```powershell
+python tools\symbolize_dump.py <dump.dmp>
+```
+
+finds the matching build by PE timestamp/size and prints the stuck or faulting
+thread with function names and source lines, using the Windows `dbghelp.dll`
+(no debugger install needed). The DLL omits frame pointers, so later frames
+in the stack scan can include stale entries; the first frames are reliable.

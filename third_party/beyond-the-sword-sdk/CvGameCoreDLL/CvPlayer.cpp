@@ -2668,6 +2668,8 @@ const TCHAR* CvPlayer::getUnitButton(UnitTypes eUnit) const
 
 void CvPlayer::doTurn()
 {
+	DiagPlayerTimer kDiagTimer(getID(), DIAG_TIMER_PLAYER_DO_TURN);
+	DIAG_MARK("player.doTurn player=%d cities=%d units=%d", getID(), getNumCities(), getNumUnits());
 	PROFILE_FUNC();
 
 	CvCity* pLoopCity;

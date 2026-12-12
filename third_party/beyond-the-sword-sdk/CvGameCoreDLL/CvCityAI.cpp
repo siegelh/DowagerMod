@@ -173,6 +173,7 @@ void CvCityAI::AI_reset()
 
 void CvCityAI::AI_doTurn()
 {
+	DIAG_MARK("city.aiTurn city=%d owner=%d", getID(), getOwnerINLINE());
 	PROFILE_FUNC();
 
 	int iI;
@@ -639,6 +640,7 @@ int CvCityAI::AI_specialistValue(SpecialistTypes eSpecialist, bool bAvoidGrowth,
 
 void CvCityAI::AI_chooseProduction()
 {
+	DIAG_MARK("city.chooseProduction city=%d owner=%d", getID(), getOwnerINLINE());
 	PROFILE_FUNC();
 
 	CvArea* pWaterArea;
@@ -8120,12 +8122,26 @@ void CvCityAI::AI_bestPlotBuild(CvPlot* pPlot, int* piBestValue, BuildTypes* peB
 					else
 					{
 						// cottage/villages (don't want to chop them up if turns have been invested)
+						// Pillaged city-build improvements (Royal Canal, Caravan Station)
+						// pillage into themselves by design; stop at a self-loop and
+						// bound the walk so no XML cycle can hang the AI turn.
 						ImprovementTypes eImprovementDowngrade = (ImprovementTypes)GC.getImprovementInfo(pPlot->getImprovementType()).getImprovementPillage();
+						int iDowngradeSteps = 0;
 						while (eImprovementDowngrade != NO_IMPROVEMENT)
 						{
+							if (++iDowngradeSteps > GC.getNumImprovementInfos())
+							{
+								DIAG_CHECK(false, "CHECK city.pillageChainCycle city=%d improvement=%d plot=%d", getID(), pPlot->getImprovementType(), GC.getMapINLINE().plotNumINLINE(pPlot->getX_INLINE(), pPlot->getY_INLINE()));
+								break;
+							}
 							CvImprovementInfo& kImprovementDowngrade = GC.getImprovementInfo(eImprovementDowngrade);
 							iValue -= kImprovementDowngrade.getUpgradeTime() * 8;
-							eImprovementDowngrade = (ImprovementTypes)kImprovementDowngrade.getImprovementPillage();
+							const ImprovementTypes eNextDowngrade = (ImprovementTypes)kImprovementDowngrade.getImprovementPillage();
+							if (eNextDowngrade == eImprovementDowngrade)
+							{
+								break;
+							}
+							eImprovementDowngrade = eNextDowngrade;
 						}
 
 						if (GC.getImprovementInfo(pPlot->getImprovementType()).getImprovementUpgrade() != NO_IMPROVEMENT)

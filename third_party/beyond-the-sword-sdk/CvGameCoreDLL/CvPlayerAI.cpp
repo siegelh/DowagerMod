@@ -372,6 +372,7 @@ int CvPlayerAI::AI_getFlavorValue(FlavorTypes eFlavor) const
 
 void CvPlayerAI::AI_doTurnPre()
 {
+	DIAG_MARK("player.aiTurnPre player=%d", getID());
 	PROFILE_FUNC();
 
 	FAssertMsg(getPersonalityType() != NO_LEADER, "getPersonalityType() is not expected to be equal with NO_LEADER");
@@ -417,6 +418,7 @@ void CvPlayerAI::AI_doTurnPre()
 
 void CvPlayerAI::AI_doTurnPost()
 {
+	DIAG_MARK("player.aiTurnPost player=%d", getID());
 	PROFILE_FUNC();
 
 	if (isHuman())
@@ -1123,6 +1125,8 @@ int CvPlayerAI::AI_movementPriority(CvSelectionGroup* pGroup) const
 
 void CvPlayerAI::AI_unitUpdate()
 {
+	DiagPlayerTimer kDiagTimer(getID(), DIAG_TIMER_UNIT_AI);
+	DIAG_MARK("player.unitUpdate player=%d", getID());
 	PROFILE_FUNC();
 
 	CLLNode<int>* pCurrUnitNode;
@@ -11096,6 +11100,7 @@ void CvPlayerAI::AI_doReligion()
 
 void CvPlayerAI::AI_doDiplo()
 {
+	DIAG_MARK("player.diplo player=%d", getID());
 	PROFILE_FUNC();
 
 	CLLNode<TradeData>* pNode;

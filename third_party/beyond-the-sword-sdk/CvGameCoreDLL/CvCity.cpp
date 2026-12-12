@@ -1332,6 +1332,7 @@ void CvCity::kill(bool bUpdatePlotGroups)
 
 void CvCity::doTurn()
 {
+	DIAG_MARK("city.doTurn city=%d owner=%d plot=%d", getID(), getOwnerINLINE(), plot() != NULL ? GC.getMapINLINE().plotNumINLINE(getX_INLINE(), getY_INLINE()) : -1);
 	PROFILE("CvCity::doTurn()");
 
 	CvPlot* pLoopPlot;

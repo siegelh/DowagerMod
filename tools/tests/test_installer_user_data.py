@@ -40,6 +40,32 @@ class InstallerUserDataTests(unittest.TestCase):
                 "DisableCaching = 1\n",
             )
 
+    def test_log_settings_turn_off_slow_logs_and_keep_python_errors(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            user_data = Path(temp_dir)
+            ini = user_data / "CivilizationIV.ini"
+            ini.write_text(
+                "[DEBUG]\nLoggingEnabled = 0\nSynchLog = 1\nRandLog = 1\nMessageLog = 0\nAutorun = 0\n",
+                encoding="utf-8",
+            )
+
+            install.ensure_log_settings(user_data)
+
+            self.assertEqual(
+                ini.read_text(encoding="utf-8"),
+                "[DEBUG]\nLoggingEnabled = 1\nSynchLog = 0\nRandLog = 0\nMessageLog = 0\nAutorun = 0\n",
+            )
+
+    def test_log_settings_leave_missing_keys_alone(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            user_data = Path(temp_dir)
+            ini = user_data / "CivilizationIV.ini"
+            ini.write_text("[CONFIG]\nDisableCaching = 1\n", encoding="utf-8")
+
+            install.ensure_log_settings(user_data)
+
+            self.assertEqual(ini.read_text(encoding="utf-8"), "[CONFIG]\nDisableCaching = 1\n")
+
 
 if __name__ == "__main__":
     unittest.main()

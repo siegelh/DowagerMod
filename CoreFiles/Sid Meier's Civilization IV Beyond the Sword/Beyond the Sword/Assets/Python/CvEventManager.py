@@ -23,6 +23,7 @@ import CvTechChooser
 import CvArtMasterpieceSystem
 import CvGlyphDiagnostics
 import CvLeaderChatter
+import CvDowagerAutoplay
 
 gc = CyGlobalContext()
 localText = CyTranslator()
@@ -381,6 +382,7 @@ class CvEventManager:
 		CvArtMasterpieceSystem.onLoadGame()
 		# DowagerMod chatter: reset session, capability ping, autospawn sidecar.
 		CvLeaderChatter.chatter_on_load_game()
+		CvDowagerAutoplay.onSessionStart('load')
 		return 0
 
 	def onGameStart(self, argsList):
@@ -409,6 +411,7 @@ class CvEventManager:
 		CvArtMasterpieceSystem.onGameStart()
 		# DowagerMod chatter: reset session, capability ping, autospawn sidecar.
 		CvLeaderChatter.chatter_on_game_start()
+		CvDowagerAutoplay.onSessionStart('start')
 																
 	def onGameEnd(self, argsList):
 		'Called at the End of the game'
@@ -419,6 +422,7 @@ class CvEventManager:
 		'Called at the beginning of the end of each turn'
 		iGameTurn = argsList[0]
 		CvTopCivs.CvTopCivs().turnChecker(iGameTurn)
+		CvDowagerAutoplay.onBeginGameTurn(iGameTurn)
 
 	def onEndGameTurn(self, argsList):
 		'Called at the end of the end of each turn'

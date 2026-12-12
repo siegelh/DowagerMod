@@ -210,6 +210,7 @@ namespace python = boost::python;
 #include "CvUnitAI.h"
 
 void dllTrace(const char* pszCategory, const char* pszFormat, ...);
+#include "CvDiagnostics.h"
 
 #ifdef FINAL_RELEASE
 // Undefine OutputDebugString in final release builds

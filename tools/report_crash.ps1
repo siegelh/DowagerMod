@@ -34,7 +34,7 @@ param(
 $ErrorActionPreference = "Stop"
 Import-Module Microsoft.PowerShell.Utility -ErrorAction Stop
 $script:StartedAt = Get-Date
-$script:ExpectedSteps = 9
+$script:ExpectedSteps = 10
 $script:ProcessedSteps = 0
 $script:PersistedFiles = 0
 $script:SkippedItems = 0
@@ -618,13 +618,36 @@ try {
         Sort-Object LastWriteTimeUtc -Descending |
         Select-Object -First 1
     if ($pendingDump) {
-        $dumpRecord = Add-BinaryEvidence -Source $pendingDump.FullName -DestinationDirectory (Join-Path $evidenceRoot "dump") -Kind "Crash minidump"
+        $dumpRecord = Add-BinaryEvidence -Source $pendingDump.FullName -DestinationDirectory (Join-Path $evidenceRoot "dump") -Kind $(if ($pendingDump.Name -match '^DowagerMod-(Hang|AiStuck)-') { "$($Matches[1]) minidump" } else { "Crash minidump" })
     }
     else {
         $script:SkippedItems++
-        $script:CollectionNotes.Add("No pending crash minidump was found.")
+        $script:CollectionNotes.Add("No pending crash or hang minidump was found.")
     }
     Write-Step -Name "minidump" -Status $(if ($dumpRecord) { "success" } else { "skipped" }) -Start $stepStart -OutputBytes $(if ($dumpRecord) { $dumpRecord.Bytes } else { 0 }) -Detail $(if ($dumpRecord) { $dumpRecord.Name } else { "none" })
+
+    # Flight-recorder reports (last ~1000 game events before a crash/hang/stuck
+    # AI turn) and the per-turn timing logs written by CvDiagnostics.
+    $stepStart = Get-Date
+    $diagRecords = @()
+    foreach ($flight in @(
+        Get-ChildItem -LiteralPath $pendingRoot -File -Filter *-flight.txt -ErrorAction SilentlyContinue |
+            Sort-Object LastWriteTimeUtc -Descending |
+            Select-Object -First 3
+    )) {
+        $record = Add-SanitizedTextEvidence -Source $flight.FullName -DestinationDirectory (Join-Path $evidenceRoot "diagnostics") -Kind "Flight recorder"
+        if ($record) { $diagRecords += $record }
+    }
+    $diagnosticsRoot = Join-Path $env:LOCALAPPDATA "DowagerMod\Diagnostics"
+    foreach ($name in @("turns.log", "turns.prev.log")) {
+        $record = Add-SanitizedTextEvidence -Source (Join-Path $diagnosticsRoot $name) -DestinationDirectory (Join-Path $evidenceRoot "diagnostics") -Kind "Turn timing log"
+        if ($record) { $diagRecords += $record }
+    }
+    if ($diagRecords.Count -eq 0) {
+        $script:SkippedItems++
+        $script:CollectionNotes.Add("No flight-recorder report or turn timing log was found.")
+    }
+    Write-Step -Name "diagnostics" -Status $(if ($diagRecords.Count) { "success" } else { "skipped" }) -Start $stepStart -OutputBytes (($diagRecords | Measure-Object Bytes -Sum).Sum) -Detail "files=$($diagRecords.Count)"
 
     $stepStart = Get-Date
     $windowsEvents = @(Get-WindowsCrashEvents)

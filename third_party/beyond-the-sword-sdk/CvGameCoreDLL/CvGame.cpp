@@ -2895,6 +2895,8 @@ int CvGame::getTeamClosenessScore(int** aaiDistances, int* aiStartingLocs)
 
 void CvGame::update()
 {
+	DiagBusyScope kDiagBusy;
+	DIAG_MARK("game.update slice=%d turn=%d", getTurnSlice(), getGameTurn());
 	PROFILE("CvGame::update");
 
 	if (!gDLL->GetWorldBuilderMode() || isInAdvancedStart())
@@ -6431,6 +6433,7 @@ void CvGame::addGreatPersonBornName(const CvWString& szName)
 
 void CvGame::doTurn()
 {
+	diagOnGameTurnStart(getGameTurn());
 	PROFILE_BEGIN("CvGame::doTurn()");
 
 	int aiShuffle[MAX_PLAYERS];
@@ -7336,9 +7339,18 @@ void CvGame::updateMoves()
 
 					if (!(player.isHuman()))
 					{
-						if (!(player.hasBusyUnit()) && !(player.hasReadyUnit(true)))
+						// Same short-circuit order as before: hasReadyUnit only when not busy.
+						const bool bBusyUnit = player.hasBusyUnit();
+						const bool bReadyUnit = !bBusyUnit && player.hasReadyUnit(true);
+						if (!bBusyUnit && !bReadyUnit)
 						{
 							player.setAutoMoves(true);
+						}
+						// Busy units (animations, in-flight missions) are progress; only
+						// "ready but not busy" after a full AI pass counts as stuck.
+						if (!bBusyUnit)
+						{
+							diagNoteAiUnitPass(player.getID(), bReadyUnit);
 						}
 					}
 				}

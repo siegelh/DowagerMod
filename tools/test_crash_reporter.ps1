@@ -53,7 +53,12 @@ User $env:USERNAME at $env:USERPROFILE
 Email player@example.com IP 192.168.1.55
 Token $fakeToken
 "@
-    Write-AsciiFile -Path (Join-Path $output "Pending\synthetic.dmp") -Content "synthetic minidump"
+    Write-AsciiFile -Path (Join-Path $output "Pending\DowagerMod-Hang-20260101-000000-000-pid1.dmp") -Content "synthetic minidump"
+    Write-AsciiFile -Path (Join-Path $output "Pending\DowagerMod-Hang-20260101-000000-001-pid1-flight.txt") -Content @"
+DowagerMod Hang report
+reason: synthetic stall at $env:USERPROFILE
+[  -1000ms] T107 P12 city.aiTurn city=8192 owner=12
+"@
 
     for ($i = 1; $i -le 4; $i++) {
         $oldZip = Join-Path $output ("DowagerMod-Crash-2000010{0}-000000.zip" -f $i)
@@ -142,9 +147,12 @@ exit /b 0
     Assert-True ($ghArguments -match "--label bug") "Fake gh bug label missing."
     Assert-True ($ghArguments -match "--body-file") "Fake gh body-file argument missing."
 
+    Assert-True (@(Get-ChildItem -LiteralPath $expanded -Recurse -File -Filter *-flight.txt).Count -eq 1) "Flight-recorder report missing from ZIP."
+    Assert-True (@(Get-ChildItem -LiteralPath $expanded -Recurse -File -Filter "DowagerMod-Hang-*.dmp").Count -eq 1) "Hang minidump missing from ZIP."
+
     $summary = ($result | Out-String)
     Assert-True ($summary -match "result=PASS") "Reporter did not print a PASS reconciliation summary."
-    Assert-True ($summary -match "step=9/9") "Reporter did not complete all nine planned steps."
+    Assert-True ($summary -match "step=10/10") "Reporter did not complete all ten planned steps."
 
     $fallbackArguments = @(
         "-NoProfile",

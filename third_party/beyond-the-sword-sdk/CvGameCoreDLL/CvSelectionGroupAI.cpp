@@ -124,6 +124,7 @@ void CvSelectionGroupAI::AI_seperateAI(UnitAITypes eUnitAI)
 // Returns true if the group has become busy...
 bool CvSelectionGroupAI::AI_update()
 {
+	DIAG_MARK("group.update group=%d owner=%d units=%d", getID(), getOwnerINLINE(), getNumUnits());
 	CLLNode<IDInfo>* pEntityNode;
 	CvUnit* pLoopUnit;
 	bool bDead;
@@ -167,6 +168,8 @@ bool CvSelectionGroupAI::AI_update()
 		{
 			FAssert(false);
 			CvUnit* pHeadUnit = getHeadUnit();
+			DIAG_CHECK(false, "CHECK group.stuckInLoop group=%d owner=%d unitAI=%d", getID(), getOwnerINLINE(),
+				(NULL != pHeadUnit) ? (int)pHeadUnit->AI_getUnitAIType() : -1);
 			if (NULL != pHeadUnit)
 			{
 				if (GC.getLogging())

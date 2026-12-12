@@ -9,6 +9,7 @@
 #include "CvDLLInterfaceIFaceBase.h"
 #include <stdarg.h>
 #include <DbgHelp.h>
+#include "CvDiagnostics.h"
 
 namespace
 {
@@ -182,6 +183,7 @@ namespace
 	}
 
 	bool scanCrashDumps(
+		const char* pszGlob,
 		int& iCount,
 		ULONGLONG& iTotalBytes,
 		char* pszOldestPath,
@@ -200,7 +202,7 @@ namespace
 		}
 
 		char szPattern[MAX_PATH];
-		_snprintf(szPattern, sizeof(szPattern) - 1, "%s\\*.dmp", g_szCrashDumpDir);
+		_snprintf(szPattern, sizeof(szPattern) - 1, "%s\\%s", g_szCrashDumpDir, pszGlob);
 		szPattern[sizeof(szPattern) - 1] = '\0';
 
 		WIN32_FIND_DATAA kFindData;
@@ -245,7 +247,7 @@ namespace
 		return true;
 	}
 
-	void pruneCrashDumps()
+	void pruneCrashArtifacts(const char* pszGlob, int iMaxFiles)
 	{
 		if (g_szCrashDumpDir[0] == '\0')
 		{
@@ -257,11 +259,11 @@ namespace
 			int iCount = 0;
 			ULONGLONG iTotalBytes = 0;
 			char szOldestPath[MAX_PATH];
-			if (!scanCrashDumps(iCount, iTotalBytes, szOldestPath, sizeof(szOldestPath)))
+			if (!scanCrashDumps(pszGlob, iCount, iTotalBytes, szOldestPath, sizeof(szOldestPath)))
 			{
 				return;
 			}
-			if (iCount <= MAX_CRASH_DUMP_FILES && iTotalBytes <= MAX_CRASH_DUMP_BYTES)
+			if (iCount <= iMaxFiles && iTotalBytes <= MAX_CRASH_DUMP_BYTES)
 			{
 				return;
 			}
@@ -272,14 +274,22 @@ namespace
 		}
 	}
 
-	bool writeCrashDump(EXCEPTION_POINTERS* pExceptionInfo, char* pszDumpPath, size_t iDumpPathSize, DWORD& iError)
+	void pruneCrashDumps()
+	{
+		pruneCrashArtifacts("*.dmp", MAX_CRASH_DUMP_FILES);
+		// Flight-recorder reports are tiny; keep a few more than dumps so the
+		// endless-AI-turn reports (which also dump) stay paired with them.
+		pruneCrashArtifacts("*-flight.txt", MAX_CRASH_DUMP_FILES * 2);
+	}
+
+	bool writeCrashDump(const char* pszKind, EXCEPTION_POINTERS* pExceptionInfo, char* pszDumpPath, size_t iDumpPathSize, DWORD& iError)
 	{
 		iError = ERROR_SUCCESS;
 		if (pszDumpPath != NULL && iDumpPathSize > 0)
 		{
 			pszDumpPath[0] = '\0';
 		}
-		if (pExceptionInfo == NULL || g_szCrashDumpDir[0] == '\0')
+		if (g_szCrashDumpDir[0] == '\0')
 		{
 			iError = ERROR_INVALID_PARAMETER;
 			return false;
@@ -291,8 +301,9 @@ namespace
 		_snprintf(
 			szDumpPath,
 			sizeof(szDumpPath) - 1,
-			"%s\\DowagerMod-Crash-%04d%02d%02d-%02d%02d%02d-%03d-pid%lu.dmp",
+			"%s\\DowagerMod-%s-%04d%02d%02d-%02d%02d%02d-%03d-pid%lu.dmp",
 			g_szCrashDumpDir,
+			pszKind,
 			kTime.wYear,
 			kTime.wMonth,
 			kTime.wDay,
@@ -322,12 +333,14 @@ namespace
 		kExceptionInfo.ExceptionPointers = pExceptionInfo;
 		kExceptionInfo.ClientPointers = FALSE;
 
+		// Hang dumps have no exception; they are written from the watchdog
+		// thread and capture every thread's stack, including the stuck one.
 		BOOL bWroteDump = MiniDumpWriteDump(
 			GetCurrentProcess(),
 			GetCurrentProcessId(),
 			hDump,
 			MiniDumpNormal,
-			&kExceptionInfo,
+			(pExceptionInfo != NULL) ? &kExceptionInfo : NULL,
 			NULL,
 			NULL);
 		if (!bWroteDump)
@@ -370,7 +383,8 @@ namespace
 
 		char szDumpPath[MAX_PATH];
 		DWORD iDumpError = ERROR_SUCCESS;
-		if (writeCrashDump(pExceptionInfo, szDumpPath, sizeof(szDumpPath), iDumpError))
+		const bool bWroteDump = writeCrashDump("Crash", pExceptionInfo, szDumpPath, sizeof(szDumpPath), iDumpError);
+		if (bWroteDump)
 		{
 			dllTrace("CRASH", "Minidump written path=%s", szDumpPath);
 		}
@@ -378,9 +392,32 @@ namespace
 		{
 			dllTrace("CRASH", "Minidump failed error=%lu", iDumpError);
 		}
+		char szReason[96];
+		_snprintf(szReason, sizeof(szReason) - 1, "unhandled exception 0x%08lX",
+			(pExceptionInfo != NULL && pExceptionInfo->ExceptionRecord != NULL) ? pExceptionInfo->ExceptionRecord->ExceptionCode : 0UL);
+		szReason[sizeof(szReason) - 1] = '\0';
+		diagWriteReport("Crash", szReason, bWroteDump ? szDumpPath : NULL);
 
 		return EXCEPTION_CONTINUE_SEARCH;
 	}
+}
+
+const char* getDowagerDllDirectory()
+{
+	return g_szDllTraceDir;
+}
+
+const char* getDowagerCrashDumpDirectory()
+{
+	return g_szCrashDumpDir;
+}
+
+bool writeDowagerMiniDump(const char* pszKind, EXCEPTION_POINTERS* pExceptionInfo, char* pszDumpPath, size_t iDumpPathSize, unsigned long& iError)
+{
+	DWORD dwError = ERROR_SUCCESS;
+	const bool bResult = writeCrashDump(pszKind, pExceptionInfo, pszDumpPath, iDumpPathSize, dwError);
+	iError = dwError;
+	return bResult;
 }
 
 bool isDllTraceEnabled()

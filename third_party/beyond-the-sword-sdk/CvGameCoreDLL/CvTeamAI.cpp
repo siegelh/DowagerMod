@@ -135,6 +135,7 @@ void CvTeamAI::AI_reset(bool bConstructor)
 
 void CvTeamAI::AI_doTurnPre()
 {
+	DIAG_MARK("team.aiTurnPre team=%d", getID());
 	AI_doCounter();
 
 	if (isHuman())
@@ -3185,6 +3186,7 @@ void CvTeamAI::AI_doCounter()
 
 void CvTeamAI::AI_doWar()
 {
+	DIAG_MARK("team.war team=%d", getID());
 	PROFILE_FUNC();
 
 	CvArea* pLoopArea;

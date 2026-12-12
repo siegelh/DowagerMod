@@ -39,6 +39,7 @@
 
 - [`TESTING_WORKFLOW.md`](TESTING_WORKFLOW.md) - `Current`. Local XML and DLL validation flow. Matches [`../tools/test_gate.ps1`](../tools/test_gate.ps1), [`../tools/test_xml.ps1`](../tools/test_xml.ps1), and [`../tools/test_full.ps1`](../tools/test_full.ps1).
 - [`MANUAL_SMOKE_TESTS.md`](MANUAL_SMOKE_TESTS.md) - `Current`. Minimum gameplay smoke-test runbook for gameplay-affecting changes.
+- [`AUTOPLAY_TESTING.md`](AUTOPLAY_TESTING.md) - `Current`. Unattended AI-autoplay integration test on the real game ([`../tools/test_autoplay.ps1`](../tools/test_autoplay.ps1)), seeds, scenario injection, reading failures.
 - [`CRASH_REPORTING.md`](CRASH_REPORTING.md) - `Current`. One-command post-crash save, minidump, log, payload-fingerprint, ZIP, and GitHub issue workflow.
 - [`DLL_TRACING_WORKFLOW.md`](DLL_TRACING_WORKFLOW.md) - `Current`. DLL tracing and logging workflow for [`../third_party/beyond-the-sword-sdk/CvGameCoreDLL/`](../third_party/beyond-the-sword-sdk/CvGameCoreDLL/).
 - [`GLYPH_DIAGNOSTICS.md`](GLYPH_DIAGNOSTICS.md) - `Current`. In-game and offline `GameFont` glyph triage workflow.
@@ -55,6 +56,7 @@
 - [`plans/active/2026-10-23-expansion-leader-voice-pass.md`](plans/active/2026-10-23-expansion-leader-voice-pass.md) - `Complete; human audition approved`. Explicit supported voice mappings and audit coverage for all thirteen expansion leaders.
 - [`plans/active/2026-10-23-matthias-rebalance.md`](plans/active/2026-10-23-matthias-rebalance.md) - `In progress`. Sword and Codex redesign with a two-building Archery/Gunpowder training progression.
 - [`plans/active/2026-12-11-corporation-campus-rebalance.md`](plans/active/2026-12-11-corporation-campus-rebalance.md) - `Implemented; gameplay validation pending`. Corporation gold/tech rebalance (founding = Corporation tech + Great Merchant) and doubling Research Campus clusters.
+- [`plans/active/2026-12-12-diagnostics-autoplay.md`](plans/active/2026-12-12-diagnostics-autoplay.md) - `Implemented; branch diagnostics-autoplay, not merged`. Release symbols, hang watchdog, flight recorder, turn log, autoplay test; fixes the Royal Canal / Caravan Station AI freeze.
 - [`plans/active/2026-12-11-lumber-mill-forestry.md`](plans/active/2026-12-11-lumber-mill-forestry.md) - `Implemented; gameplay validation pending`. Lumber Mill Forest Stand, Workshop Timber Yard, Industrial Zone Lumber Mills and Environmentalism sustainable forestry.
 - [`LEADER_OVERHAUL_PLAN_OF_RECORD.md`](LEADER_OVERHAUL_PLAN_OF_RECORD.md) - `Current process doc`. Overhaul methodology and guardrails. Use it with live XML/DLL verification, not as architecture truth.
 - [`plans/README.md`](plans/README.md) - `Current`. Standard location, naming, and expectations for checked-in plan docs.

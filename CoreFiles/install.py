@@ -921,6 +921,46 @@ def ensure_disable_caching(user_data: Path) -> None:
     print(f"  Set DisableCaching = 1 in {ini.name} (was {m.group(4)})")
 
 
+# Cheap diagnostics stay on (PythonErr/PythonDbg logs); per-event sync,
+# random-number and message logs are what make Civ4 crawl, so keep them off.
+# Only existing keys are changed; missing keys are left alone.
+CIV4_LOG_SETTINGS = {
+    "LoggingEnabled": "1",
+    "SynchLog": "0",
+    "RandLog": "0",
+    "MessageLog": "0",
+}
+
+
+def ensure_log_settings(user_data: Path) -> None:
+    """Force the fast logging profile in CivilizationIV.ini."""
+    ini = user_data / "CivilizationIV.ini"
+    if not ini.is_file():
+        return
+    try:
+        text = ini.read_text(encoding="utf-8", errors="replace")
+    except OSError as e:
+        print(f"  WARNING: could not read {ini.name}: {e}")
+        return
+    changed = []
+    for key, value in CIV4_LOG_SETTINGS.items():
+        pattern = re.compile(r"^(\s*)" + key + r"(\s*)=(\s*)(\S*)", re.MULTILINE)
+        m = pattern.search(text)
+        if m is None or m.group(4) == value:
+            continue
+        text = pattern.sub(r"\g<1>" + key + r"\g<2>=\g<3>" + value, text, count=1)
+        changed.append(f"{key}={value} (was {m.group(4)})")
+    if not changed:
+        print(f"  OK: log settings already fast in {ini.name}")
+        return
+    try:
+        ini.write_text(text, encoding="utf-8")
+    except OSError as e:
+        print(f"  WARNING: could not write {ini.name}: {e}")
+        return
+    print(f"  Set {', '.join(changed)} in {ini.name}")
+
+
 def clean_civ4_user_data() -> None:
     """Top-level entry point for the user-data cleanup step."""
     print()
@@ -934,6 +974,7 @@ def clean_civ4_user_data() -> None:
         return
     clean_user_data(user_data)
     ensure_disable_caching(user_data)
+    ensure_log_settings(user_data)
 
 
 # ---------------------------------------------------------------------------

@@ -188,6 +188,7 @@ void CvUnitAI::AI_reset(UnitAITypes eUnitAI)
 // AI_update returns true when we should abort the loop and wait until next slice
 bool CvUnitAI::AI_update()
 {
+	DIAG_MARK("unit.ai unit=%d unitType=%d unitAI=%d", getID(), getUnitType(), AI_getUnitAIType());
 	PROFILE_FUNC();
 
 	CvUnit* pTransportUnit;
@@ -14468,6 +14469,7 @@ int CvUnitAI::AI_landmarkPlotValue(CvPlot* pPlot, ImprovementTypes eImprovement)
 // map index) with a strictly greater score wins.
 int CvUnitAI::AI_scoreLandmarkBuild(BuildTypes eBuild, CvPlot** ppBestPlot)
 {
+	DIAG_MARK("unit.landmarkScore unit=%d build=%d", getID(), eBuild);
 	if (ppBestPlot != NULL)
 	{
 		*ppBestPlot = NULL;

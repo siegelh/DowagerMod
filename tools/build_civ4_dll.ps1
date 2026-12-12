@@ -88,6 +88,23 @@ if (!(Test-Path $builtDll)) {
 
 $targetOutPath = Join-Path $assetsOut "CvGameCoreDLL.dll"
 
+# Archive the PDB with its exact DLL, keyed by DLL SHA-256, so any crash/hang
+# dump from a player running this build can be symbolized later
+# (tools\symbolize_dump.py). Players never receive the PDB.
+$builtPdb = Join-Path $sdkRoot "temp_files\$Target\CvGameCoreDLL.pdb"
+if (Test-Path $builtPdb) {
+    $dllHash = (Get-FileHash -Algorithm SHA256 $builtDll).Hash.ToLowerInvariant()
+    $symbolRoot = if ($env:DOWAGER_SYMBOL_STORE) { $env:DOWAGER_SYMBOL_STORE } else { Join-Path $env:LOCALAPPDATA "DowagerMod\Symbols" }
+    $symbolDir = Join-Path $symbolRoot $dllHash
+    New-Item -ItemType Directory -Force -Path $symbolDir | Out-Null
+    Copy-Item $builtDll (Join-Path $symbolDir "CvGameCoreDLL.dll") -Force
+    Copy-Item $builtPdb (Join-Path $symbolDir "CvGameCoreDLL.pdb") -Force
+    Write-Host "[build_civ4_dll] Archived symbols: $symbolDir"
+}
+else {
+    Write-Host "[build_civ4_dll] WARNING: no PDB produced at $builtPdb; dumps from this build cannot be symbolized."
+}
+
 if ($NoDeploy) {
     Write-Host "Built DLL: $builtDll"
     Write-Host "NoDeploy enabled. Skipping copy/replace in assets folder."
