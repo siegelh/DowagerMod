@@ -197,7 +197,7 @@ old-save, animation or multiplayer acceptance has yet been recorded.
   - Start the same fresh scenario on two clients with identical assets; confirm the restored/additive values match and no OOS occurs
   - Confirm no new worker action or art appears; Salamasina and Enrico retain only their baseline action surfaces
 - Lumber Mill forestry (fresh game, DLL rebuild):
-  - Forest Stand: a Lumber Mill gains +1 Production per 2 adjacent Forest tiles (any owner; wild, milled or preserved), max +3; check 0-1, 2-3, 4-5 and 6-8 adjacent Forests give +0/+1/+2/+3 and the map hover shows 'Forest Stand: N adjacent Forests (+X ...)'
+  - Forest Stand: a Lumber Mill gains +1 Production per 3 adjacent Forest tiles (any owner; wild, milled or preserved), cap +3 (practical max +2 with 8 neighbours); check 0-2, 3-5 and 6-8 adjacent Forests give +0/+1/+2 and the map hover shows 'Forest Stand: N adjacent Forests (+X ...)'
   - Chop an adjacent Forest and confirm the Mill's Production drops immediately
   - Timber Yard: a Workshop next to at least one owned Lumber Mill gains exactly +1 Production (not per Mill); a foreign Lumber Mill does not count; the hover shows the Timber Yard line only when it applies
   - Environmentalism: Lumber Mills gain +1 Production +1 Commerce; the civic help lists it

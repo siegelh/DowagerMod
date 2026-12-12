@@ -12,7 +12,7 @@
 
 ## Scope (user-approved choices)
 
-- L1 Forest Stand: Lumber Mill +1 Production per 2 adjacent Forest tiles (any owner; wild, milled or preserved), max +3.
+- L1 Forest Stand: Lumber Mill +1 Production per 3 adjacent Forest tiles (any owner; wild, milled or preserved), cap +3 (user-selected). With 8 neighbours the practical maximum is +2 (6-8 Forests).
 - L2 Industrial Zone: +2 Production per adjacent owned Lumber Mill.
 - L3 Timber Yard: Workshop +1 Production if at least one adjacent owned Lumber Mill (flat, not per Mill).
 - C1 Environmentalism: Lumber Mill +1 Production +1 Commerce.
@@ -34,10 +34,10 @@
 | Situation | F / P / C |
 |---|---|
 | Before | 2 / 2 / 0 |
-| Forest edge (2-3 adjacent Forests) | 2 / 3 / 0 |
-| Deep forest (6+) | 2 / 5 / 0 |
-| Deep forest + Environmentalism | 2 / 6 / 1 |
-| + Forestry Commission + Railroad | 3 / 8 / 1 |
+| Forest edge (3-5 adjacent Forests) | 2 / 3 / 0 |
+| Deep forest (6-8) | 2 / 4 / 0 |
+| Deep forest + Environmentalism | 2 / 5 / 1 |
+| + Forestry Commission + Railroad | 3 / 7 / 1 |
 
 ## Validation Plan
 
@@ -47,6 +47,6 @@
 
 ## Risks / Rollback
 
-- Balance: deep-forest Lumber Mills late game (3/8/1) may outclass hill Mines; lower `LUMBERMILL_FOREST_STAND_CAP` in `CvPlot.h` if so.
+- Balance: deep-forest Lumber Mills late game (3/7/1) may outclass hill Mines; lower `LUMBERMILL_FOREST_STAND_CAP` in `CvPlot.h` if so.
 - Worker AI values the Forest Stand of the tile it improves, but not the bonus it removes from neighboring Mills when chopping.
 - Rollback: revert the commit; no save-format change.

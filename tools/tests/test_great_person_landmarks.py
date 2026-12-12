@@ -1243,7 +1243,7 @@ class ForestryAdjacencyTests(unittest.TestCase):
         self.assertIn("eYield != YIELD_PRODUCTION", block)
         self.assertIn("pAdjacent->getFeatureType() == eForest", block)
         self.assertIn("pAdjacent->getImprovementType() == eLumbermill && pAdjacent->getOwnerINLINE() == ePlayer", block)
-        self.assertIn("std::min(iCount / 2, (int)LUMBERMILL_FOREST_STAND_CAP)", block)
+        self.assertIn("std::min(iCount / 3, (int)LUMBERMILL_FOREST_STAND_CAP)", block)
         self.assertIn("(iCount > 0) ? TIMBER_YARD_PRODUCTION : 0", block)
         self.assertIn("iYield += getForestryAdjacencyYield(eImprovement, eYield, ePlayer, NULL);", plot)
         # Neighbor yields must refresh when improvements, features or owners change.

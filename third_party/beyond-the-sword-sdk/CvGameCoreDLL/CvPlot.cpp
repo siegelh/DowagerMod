@@ -6447,8 +6447,9 @@ int CvPlot::calculateImprovementYieldChange(ImprovementTypes eImprovement, Yield
 
 // getForestryAdjacencyYield
 // -------------------------
-// Lumber Mill "Forest Stand": +1 Production per 2 adjacent Forest tiles (any
-// owner, milled/preserved/wild), capped at LUMBERMILL_FOREST_STAND_CAP.
+// Lumber Mill "Forest Stand": +1 Production per 3 adjacent Forest tiles (any
+// owner, milled/preserved/wild), capped at LUMBERMILL_FOREST_STAND_CAP
+// (8 neighbours, so the practical maximum is +2).
 // Workshop "Timber Yard": +1 Production when at least one adjacent Lumber Mill
 // is owned by ePlayer. Diagonals count. Neighbor refresh is covered by the
 // radius-one updateLandmarkYieldsInRange calls on improvement, feature, owner,
@@ -6502,7 +6503,7 @@ int CvPlot::getForestryAdjacencyYield(ImprovementTypes eImprovement, YieldTypes 
 	}
 	if (bLumbermill)
 	{
-		return std::min(iCount / 2, (int)LUMBERMILL_FOREST_STAND_CAP);
+		return std::min(iCount / 3, (int)LUMBERMILL_FOREST_STAND_CAP);
 	}
 	return (iCount > 0) ? TIMBER_YARD_PRODUCTION : 0;
 }

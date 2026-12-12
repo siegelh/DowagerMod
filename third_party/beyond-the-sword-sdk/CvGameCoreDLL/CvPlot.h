@@ -196,7 +196,7 @@ public:
 		const CvPlot* pBlocked, std::vector<const CvPlot*>& aCluster) const;
 	int getResearchCampusClusterGain(PlayerTypes ePlayer) const;
 
-	// Forestry adjacency: Lumber Mill "Forest Stand" (+1 Production per 2
+	// Forestry adjacency: Lumber Mill "Forest Stand" (+1 Production per 3
 	// adjacent Forests, capped) and Workshop "Timber Yard" (+1 Production next
 	// to an owned Lumber Mill). piCount receives the contributor count.
 	enum { LUMBERMILL_FOREST_STAND_CAP = 3, TIMBER_YARD_PRODUCTION = 1 };
