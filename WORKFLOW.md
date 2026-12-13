@@ -81,6 +81,8 @@ This file defines the expected working method for future agents in this repo. It
 - For any gameplay change, also do a manual smoke test.
 - A gameplay change includes XML, Python, DLL, UI, art-reference, entrypoint, and persistence changes that can alter in-game behavior.
 - Use `docs/MANUAL_SMOKE_TESTS.md` as the minimum smoke-test runbook.
+- For new or changed gameplay mechanics, ask the user whether to run `.\tools\test_autoplay.ps1` (it launches the game, so ask first). Use `-InjectImprovement` to force new improvements onto the map. See `docs/AUTOPLAY_TESTING.md` and the "Diagnostics And Integration Testing" section of `AGENTS.md`.
+- For reported crashes/freezes, start from the evidence (dump + `-flight.txt` + `turns.log`, symbolized with `tools\symbolize_dump.py`) and reproduce with autoplay before fixing. See `docs/CRASH_REPORTING.md`.
 - If required validation cannot run, stop and escalate to a human instead of declaring the task complete.
 
 ### 6. Document

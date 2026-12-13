@@ -46,6 +46,7 @@
 - `docs/TESTING_WORKFLOW.md`
 - `docs/MANUAL_SMOKE_TESTS.md` for gameplay validation
 - `docs/DLL_TRACING_WORKFLOW.md` when touching DLL tracing or debugging
+- `docs/AUTOPLAY_TESTING.md` and `docs/CRASH_REPORTING.md` for new gameplay mechanics, crashes and freezes
 - `docs/CIV4_UNIT_ART_CRASH_PLAYBOOK.md` when touching unit art
 - `docs/FLAG_PIPELINE.md` when touching civilization flags
 - `docs/LEADER_OVERHAUL_PLAN_OF_RECORD.md` only for leader/civ overhaul tasks
@@ -142,9 +143,37 @@
 - Use `.\tools\test_xml.ps1 -All` or `.\tools\test_full.ps1` when the task needs a broader sweep.
 - Do not report XML or DLL work as complete until the gate passes.
 - If the gate cannot be run, stop and say so clearly.
-- There is no visible automated gameplay test suite. If only schema validation or DLL compile was run, say that explicitly.
+- The automated gameplay test is `.\tools\test_autoplay.ps1` (see "Diagnostics And Integration Testing" below). If only schema validation or DLL compile was run, say that explicitly.
 - Manual smoke testing is required for gameplay changes. Use `docs/MANUAL_SMOKE_TESTS.md`.
-- If manual smoke testing was not run, say that explicitly.
+- If manual smoke testing or autoplay was not run, say that explicitly.
+
+## Diagnostics And Integration Testing (standard practice)
+
+These tools exist so that crashes, freezes and AI loops are caught before
+players hit them and are diagnosable from evidence when they do. Use them by
+default; do not fall back to "play and hope".
+
+What exists:
+
+- `.\tools\test_autoplay.ps1`: launches the real game windowed on this PC, AI plays every civ for N fixed-seed turns, fails on crash, hang, endless AI turn, Python error, `DIAG_CHECK` failure or sanity failure. `-InjectImprovement <TYPE> -InjectTurn 3` forces a specific improvement next to every first city so a new mechanic is exercised within minutes. Runbook: `docs/AUTOPLAY_TESTING.md`.
+- `tools/test_native.ps1` (run by `test_gate.ps1 -CheckDll`): native C++ tests for pure DLL logic (`tools/tests/*_test.cpp`).
+- DLL diagnostics (`CvDiagnostics.*`): always-on flight recorder (`DIAG_MARK`), hang watchdog (60 s, writes a dump + `-flight.txt`), endless-AI-turn detector, release-safe `DIAG_CHECK`, per-turn timing in `%LOCALAPPDATA%\DowagerMod\Diagnostics\turns.log`. Details: `docs/DLL_TRACING_WORKFLOW.md`.
+- Dumps and reports land in `%LOCALAPPDATA%\DowagerMod\CrashReports\Pending`; `.\tools\report_crash.ps1` packages them; `python tools\symbolize_dump.py <dump>` gives function/file/line using PDBs archived by `tools/build_civ4_dll.ps1` under `%LOCALAPPDATA%\DowagerMod\Symbols\<sha256>`. See `docs/CRASH_REPORTING.md`.
+
+When adding or changing a gameplay mechanic (new improvement, building, civic, AI evaluation, DLL loop, Python event):
+
+- Add `DIAG_MARK` at new DLL entry points and `DIAG_CHECK` for invariants that must hold (bounded loops, valid indices, no self-referencing chains).
+- Add a static or native test for the invariant when it can be checked without the game (example: `tools/tests/test_pillage_chain_guard.py`).
+- Ask the user whether to run autoplay before reporting the task done. Recommend at least `-Turns 120` on default seeds, plus an `-InjectImprovement` scenario when the change adds or alters an improvement. Autoplay takes over the screen, so always ask first and require Civ4 to be closed.
+- Report the autoplay result (PASS/FAIL, turns reached, slowest turn, evidence folder) in the end-of-task summary, or state that it was not run.
+
+When the user reports a crash, freeze or slowdown:
+
+- Ask for (or collect) the evidence before theorising: the `report_crash.ps1` ZIP, or the newest `*.dmp` + `*-flight.txt` in `CrashReports\Pending`, plus `turns.log` / `turns.prev.log`.
+- Symbolize the dump with `tools\symbolize_dump.py`; the first frames and the flight report's last marks name the stuck function.
+- Reproduce with `test_autoplay.ps1` (same seeds, or an `-InjectImprovement` scenario aimed at the suspect), or bisect archived builds with `-DllPath`.
+- Fix, add a guard test that fails without the fix, then rerun the reproduction to show it now passes.
+- All multiplayer players must install the same DLL build after any DLL change.
 
 ## Safe Editing Rules
 
